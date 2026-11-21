@@ -6,7 +6,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
 <style>
@@ -43,7 +42,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
   <div class="glass p-7 space-y-4"><h2 class="text-lg font-bold">Host a Session</h2>
    <button id="c-btn" class="bp w-full py-3 rounded-xl font-semibold">Create New Game</button>
    <div class="flex gap-2"><input id="r-code" class="inp font-mono font-bold tracking-widest uppercase" placeholder="OM-492" maxlength="6"><button id="r-btn" class="px-5 rounded-xl bg-slate-800 border border-slate-700 font-semibold text-sm">Open</button></div>
-   <p class="text-xs text-slate-500">After creating a game, copy the <b>Teacher Link</b>. It carries your secret key, so only you can host that game, from any device. Don't share it.</p></div>
+   <p class="text-xs text-slate-500">No PIN required. Use the Teacher Link (or the game code) to re-open the console from any device.</p></div>
  </div></main></section>
 <section id="v-student" class="hidden min-h-screen"><div id="s-head"></div><main id="s-main" class="max-w-5xl mx-auto px-4 py-6 space-y-5"></main></section>
 <section id="v-host" class="hidden min-h-screen"><div id="h-head"></div><main id="h-main" class="max-w-7xl mx-auto px-4 py-6 space-y-5"></main></section>
@@ -103,10 +102,10 @@ function bench(shock){const f=(p,c)=>[0,1,2,3].map(i=>({id:i,price:p,cap:c,appea
 
 const Engine={CFG,allocate,resolve,bench,phaseOf,fixedCost};
 const FB={apiKey:"AIzaSyAkkJhtXJa5GaA1truFtjW4A0xuxX3NaOo",authDomain:"sdm-simulation.firebaseapp.com",databaseURL:"https://sdm-simulation-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sdm-simulation",storageBucket:"sdm-simulation.firebasestorage.app",messagingSenderId:"62337251756",appId:"1:62337251756:web:aab8dd642057669fbee209"};
-firebase.initializeApp(FB);const db=firebase.database(),auth=firebase.auth();
+firebase.initializeApp(FB);const db=firebase.database();
 const $=id=>document.getElementById(id),R=p=>db.ref(p);
 const COL=['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4'];
-const S={code:null,host:false,uid:null,key:null,room:null,dec:null,decs:{},chat:[],busy:false,subRound:null,local:{price:30,capacity:150,sent:false},subs:{},charts:{},chatPod:null};
+const S={code:null,host:false,uid:localStorage.getItem('sim_uid')||('p_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36)),room:null,dec:null,decs:{},chat:[],busy:false,subRound:null,local:{price:30,capacity:150,sent:false},subs:{},charts:{},chatPod:null};
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs=n=>n==null||isNaN(n)?'—':'₹'+Number(n).toLocaleString('en-IN');
@@ -122,6 +121,7 @@ function chart(id,cfg){if(S.charts[id]){S.charts[id].destroy();delete S.charts[i
  cfg.options.scales=Object.assign({x:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}}},cfg.options.scales||{});
  S.charts[id]=new Chart(c,cfg)}
 function phaseMeta(p){return{1:['Blind Market','ph1','Rival actions hidden — you only see your own results.'],2:['Transparent Market','ph2','Full pod history unlocked. Study your rivals.'],3:['Cheap Talk & Shocks','ph3','Pod chat open. Demand shocks possible.']}[p]||['Lobby','ph2','Waiting for instructor.']}
+localStorage.setItem('sim_uid',S.uid);
 function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')}
 async function uniqueCode(){for(let i=0;i<10;i++){const c='OM-'+rand(3).toUpperCase();if(!(await R('rooms/'+c).once('value')).exists())return c}throw new Error('Could not generate a game code')}
 const results=()=>S.room.results||{},rounds=()=>Object.keys(results()).map(Number).sort((a,b)=>a-b);
@@ -144,16 +144,12 @@ async function enterStudent(code){
  S.code=code;S.host=false;setURL({room:code});view('student');
  sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){toast('This game no longer exists','error');leave();return}syncRound();renderStudent()})}
 async function createGame(){
- try{const code=await uniqueCode(),key=rand(24);
-  await R('hostKeys/'+code).set(key);await R(`hosts/${code}/${S.uid}`).set(key);
+ try{const code=await uniqueCode();
   await R('rooms/'+code).set({status:'LOBBY',round:0,demandShock:false,createdAt:Date.now()});
-  localStorage.setItem('sim_key_'+code,key);enterHost(code,key)}catch(e){toast('Could not create game: '+e.message,'error')}}
-async function enterHost(code,key){
- key=key||localStorage.getItem('sim_key_'+code);
- if(!key)return toast('No teacher key on this device — open your Teacher Link','error');
- try{await R(`hosts/${code}/${S.uid}`).set(key)}catch(e){return toast('Teacher key invalid for this game','error')}
+  enterHost(code);toast(`Game ${code} created — share the code!`,'success')}catch(e){toast('Could not create game: '+e.message,'error')}}
+async function enterHost(code){
  if(!(await R('rooms/'+code).once('value')).exists())return toast('Game not found','error');
- localStorage.setItem('sim_key_'+code,key);S.code=code;S.host=true;S.key=key;setURL({room:code,host:1});view('host');
+ S.code=code;S.host=true;setURL({room:code,host:1});view('host');
  sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){leave();return}syncRound();renderHost()})}
 function leave(){unsub();S.code=null;S.room=null;S.subRound=null;S.chatPod=null;S.chat=[];localStorage.removeItem('sim_code');setURL({});view('landing')}
 /* per-round decision subscriptions (students read only their own decision; host reads all) */
@@ -244,7 +240,7 @@ function renderHost(){const r=S.room;if(!r)return;const P=r.players||{},humans=O
   <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Top 10 Leaderboard</h3><div class="h-64"><canvas id="h2"></canvas></div></div></div>
  ${r.status==='FINISHED'?debriefHTML()+'<div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Average price vs benchmarks</h3><div class="h-64"><canvas id="h3"></canvas></div></div>':''}`;
  $('cp-s').onclick=()=>navigator.clipboard.writeText(base).then(()=>toast('Student link copied','success'));
- $('cp-t').onclick=()=>navigator.clipboard.writeText(base+'&host=1&key='+S.key).then(()=>toast('Teacher link copied — keep it private','success'));
+ $('cp-t').onclick=()=>navigator.clipboard.writeText(base+'&host=1').then(()=>toast('Teacher link copied — bookmark it','success'));
  $('lv').onclick=leave;$('st').onclick=startGame;$('rs').onclick=resolveRound;$('un').onclick=undoRound;$('ex').onclick=exportCSV;
  $('sk').onchange=e=>R(`rooms/${S.code}/demandShock`).set(e.target.checked).then(()=>toast(e.target.checked?'Demand shock ON':'Demand shock OFF','warn')).catch(x=>toast(x.message,'error'));
  document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))R(`rooms/${S.code}/players/${b.dataset.kick}`).remove()});
@@ -290,9 +286,8 @@ function exportCSV(){const P=S.room.players||{},q=v=>'"'+String(v==null?'':v).re
 async function boot(){
  ['j-code','r-code'].forEach(id=>$(id).oninput=e=>e.target.value=e.target.value.toUpperCase());
  $('j-btn').onclick=joinGame;$('c-btn').onclick=createGame;$('r-btn').onclick=()=>{const c=$('r-code').value.trim().toUpperCase();c?enterHost(c):toast('Enter a game code','error')};
- try{await auth.signInAnonymously();S.uid=auth.currentUser.uid}catch(e){document.body.innerHTML='<div class="p-10 max-w-lg mx-auto text-center"><h2 class="text-xl font-bold mb-2">Sign-in unavailable</h2><p class="text-sm text-slate-400">Enable <b>Anonymous</b> sign-in in Firebase Console → Authentication → Sign-in method.</p></div>';return}
  const q=new URLSearchParams(location.search),room=(q.get('room')||'').toUpperCase();
- if(room&&q.get('host')==='1')return enterHost(room,q.get('key'));
+ if(room&&q.get('host')==='1')return enterHost(room);
  const code=room||localStorage.getItem('sim_code');
  if(code){$('j-code').value=code;$('r-code').value=code;if(await R(`rooms/${code}/players/${S.uid}`).once('value').then(s=>s.exists()).catch(()=>false))return enterStudent(code)}
  view('landing');icons()}
