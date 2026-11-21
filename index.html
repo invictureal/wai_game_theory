@@ -1,1342 +1,300 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en" class="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Capacity & Pricing Oligopoly — Live Classroom Simulation</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script>
-tailwind.config = { darkMode:'class', theme:{ extend:{ fontFamily:{ sans:['Inter','sans-serif'] } } } };
-</script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
 <style>
-  *{-webkit-tap-highlight-color:transparent}
-  body{font-family:'Inter',sans-serif}
-  .gradient-text{background:linear-gradient(135deg,#818cf8,#34d399);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .animate-slide-in{animation:slideIn .32s cubic-bezier(.22,1,.36,1)}
-  .animate-fade-up{animation:fadeUp .35s ease-out}
-  ::-webkit-scrollbar{width:8px;height:8px}
-  ::-webkit-scrollbar-track{background:rgba(15,23,42,.5)}
-  ::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
-  ::-webkit-scrollbar-thumb:hover{background:#475569}
-  input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:9999px;outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#818cf8;border:3px solid #fff;box-shadow:0 0 0 4px rgba(129,140,248,.25),0 4px 12px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,box-shadow .15s}
-  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12);box-shadow:0 0 0 6px rgba(129,140,248,.35),0 6px 16px rgba(0,0,0,.5)}
-  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#818cf8;border:3px solid #fff;box-shadow:0 0 0 4px rgba(129,140,248,.25),0 4px 12px rgba(0,0,0,.4);cursor:pointer}
-  .cap-card{cursor:pointer;transition:all .2s cubic-bezier(.22,1,.36,1)}
-  .cap-card.active{border-color:#34d399;background:rgba(16,185,129,.1);box-shadow:0 0 0 3px rgba(52,211,153,.25),0 8px 24px rgba(16,185,129,.15);transform:translateY(-2px)}
-  .cap-card:not(.active):hover{border-color:#475569;transform:translateY(-1px)}
-  .phase-pill{display:inline-flex;align-items:center;gap:.375rem;padding:.25rem .75rem;border-radius:9999px;font-size:.75rem;font-weight:600;letter-spacing:.025em;text-transform:uppercase}
-  .phase-1{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
-  .phase-2{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
-  .phase-3{background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
-  .btn-primary{background:linear-gradient(135deg,#6366f1,#4f46e5);transition:all .2s}
-  .btn-primary:hover{background:linear-gradient(135deg,#818cf8,#6366f1);transform:translateY(-1px);box-shadow:0 8px 24px rgba(99,102,241,.4)}
-  .btn-primary:active{transform:translateY(0)}
-  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
-  .btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);transition:all .2s}
-  .btn-danger:hover{background:linear-gradient(135deg,#f87171,#ef4444);transform:translateY(-1px);box-shadow:0 8px 24px rgba(239,68,68,.4)}
-  .btn-danger:disabled{opacity:.4;cursor:not-allowed;transform:none}
-  .btn-success{background:linear-gradient(135deg,#10b981,#059669);transition:all .2s}
-  .btn-success:hover{background:linear-gradient(135deg,#34d399,#10b981);transform:translateY(-1px);box-shadow:0 8px 24px rgba(16,185,129,.4)}
-  .glass-card{background:rgba(15,23,42,.55);backdrop-filter:blur(12px);border:1px solid rgba(51,65,85,.6);border-radius:1rem}
-  .pulse-dot{animation:pulse-dot 2s infinite}
-  @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
-  .toggle{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
-  .toggle input{opacity:0;width:0;height:0}
-  .toggle .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#475569;transition:.3s;border-radius:9999px}
-  .toggle .slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;transition:.3s;border-radius:50%}
-  .toggle input:checked + .slider{background:#ef4444}
-  .toggle input:checked + .slider:before{transform:translateX(22px)}
-</style>
-</head>
+body{font-family:Inter,sans-serif}
+.gt{background:linear-gradient(135deg,#818cf8,#34d399);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.glass{background:rgba(15,23,42,.55);backdrop-filter:blur(12px);border:1px solid rgba(51,65,85,.6);border-radius:1rem}
+.bp{background:linear-gradient(135deg,#6366f1,#4f46e5);transition:.2s}.bp:hover{filter:brightness(1.15)}
+.bs{background:linear-gradient(135deg,#10b981,#059669)}
+.bp:disabled,.bs:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .7rem;border-radius:9999px;font-size:.72rem;font-weight:600;text-transform:uppercase}
+.ph1{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.ph2{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.ph3{background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:9999px;background:#334155;outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#818cf8;border:3px solid #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#818cf8;border:3px solid #fff;cursor:pointer}
+.cap{cursor:pointer;transition:.2s}.cap.on{border-color:#34d399;background:rgba(16,185,129,.1);transform:translateY(-2px)}
+.tg{position:relative;width:48px;height:26px;flex-shrink:0}.tg input{opacity:0;width:0;height:0}
+.tg span{position:absolute;inset:0;background:#475569;border-radius:9999px;cursor:pointer;transition:.3s}
+.tg span:before{content:"";position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.tg input:checked+span{background:#ef4444}.tg input:checked+span:before{transform:translateX(22px)}
+.inp{width:100%;padding:.7rem 1rem;border-radius:.75rem;background:rgba(15,23,42,.7);border:1px solid #334155;outline:none}.inp:focus{border-color:#6366f1}
+</style></head>
 <body class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 min-h-screen antialiased">
 
-<!-- ================= LANDING ================= -->
-<section id="view-landing" class="min-h-screen flex flex-col">
-  <header class="px-6 py-8 flex items-center gap-3">
-    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-      <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
-    </div>
-    <div>
-      <h1 class="text-xl font-bold tracking-tight">Capacity &amp; Pricing <span class="gradient-text">Oligopoly</span></h1>
-      <p class="text-xs text-slate-400">Live Classroom Simulation · Operations Management &amp; Game Theory</p>
-    </div>
-  </header>
-
-  <main class="flex-1 flex items-center justify-center px-4 pb-12">
-    <div class="w-full max-w-5xl grid md:grid-cols-2 gap-6 animate-fade-up">
-
-      <!-- Student Card -->
-      <div class="glass-card p-7 sm:p-8">
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-            <i data-lucide="user-round" class="w-5 h-5 text-emerald-400"></i>
-          </div>
-          <div>
-            <h2 class="text-lg font-bold">Join a Session</h2>
-            <p class="text-xs text-slate-400">Enter the code shared by your instructor</p>
-          </div>
-        </div>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Game Code</label>
-            <input id="join-code" type="text" placeholder="OM-492" maxlength="6"
-              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 outline-none text-lg font-mono font-bold tracking-widest uppercase placeholder:text-slate-600 transition">
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Your Name</label>
-              <input id="join-name" type="text" placeholder="Alex" maxlength="40"
-                class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 outline-none text-sm transition">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">Roll No.</label>
-              <input id="join-roll" type="text" placeholder="R-001" maxlength="20"
-                class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 outline-none text-sm transition">
-            </div>
-          </div>
-          <button id="join-btn" class="btn-primary w-full py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2">
-            <i data-lucide="log-in" class="w-4 h-4"></i> Join Game
-          </button>
-        </div>
-      </div>
-
-      <!-- Instructor Card -->
-      <div class="glass-card p-7 sm:p-8">
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center">
-            <i data-lucide="presentation" class="w-5 h-5 text-indigo-400"></i>
-          </div>
-          <div>
-            <h2 class="text-lg font-bold">Host a Session</h2>
-            <p class="text-xs text-slate-400">Create a new game or resume an existing one</p>
-          </div>
-        </div>
-        <div class="space-y-4">
-          <button id="create-btn" class="btn-primary w-full py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Create New Game
-          </button>
-          <div class="relative">
-            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-700/60"></div></div>
-            <div class="relative flex justify-center text-xs uppercase tracking-wider"><span class="bg-slate-900/80 px-3 text-slate-500">or resume</span></div>
-          </div>
-          <div class="flex gap-2">
-            <input id="resume-code" type="text" placeholder="OM-492" maxlength="6"
-              class="flex-1 px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 outline-none font-mono font-bold tracking-widest uppercase placeholder:text-slate-600 transition">
-            <button id="resume-btn" class="px-5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-sm transition flex items-center gap-2">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i> Open
-            </button>
-          </div>
-          <div class="pt-2 text-xs text-slate-500 leading-relaxed flex gap-2">
-            <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
-            <span>No PIN required. Save your Teacher Link after creating a game to re-enter the console from any device.</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </main>
-  <footer class="text-center text-xs text-slate-600 pb-6">Operations Management · Game Theory · Live Multiplayer</footer>
-</section>
-
-<!-- ================= STUDENT COCKPIT ================= -->
-<section id="view-student" class="hidden min-h-screen">
-  <div id="student-header"></div>
-  <main id="student-main" class="max-w-5xl mx-auto px-4 py-6 space-y-5"></main>
-</section>
-
-<!-- ================= INSTRUCTOR CONSOLE ================= -->
-<section id="view-instructor" class="hidden min-h-screen">
-  <div id="instructor-header"></div>
-  <main id="instructor-main" class="max-w-7xl mx-auto px-4 py-6 space-y-5"></main>
-</section>
-
-<!-- ================= TOASTS ================= -->
-<div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 items-end"></div>
+<section id="v-landing" class="min-h-screen flex flex-col">
+ <header class="px-6 py-8"><h1 class="text-xl font-bold">Capacity &amp; Pricing <span class="gt">Oligopoly</span></h1>
+ <p class="text-xs text-slate-400">Live Classroom Simulation · Operations Management &amp; Game Theory</p></header>
+ <main class="flex-1 flex items-center justify-center px-4 pb-12"><div class="w-full max-w-4xl grid md:grid-cols-2 gap-6">
+  <div class="glass p-7 space-y-4"><h2 class="text-lg font-bold">Join a Session</h2>
+   <input id="j-code" class="inp font-mono font-bold tracking-widest uppercase" placeholder="OM-492" maxlength="6">
+   <div class="grid grid-cols-2 gap-3"><input id="j-name" class="inp" placeholder="Name" maxlength="40"><input id="j-roll" class="inp" placeholder="Roll No." maxlength="20"></div>
+   <button id="j-btn" class="bp w-full py-3 rounded-xl font-semibold">Join Game</button></div>
+  <div class="glass p-7 space-y-4"><h2 class="text-lg font-bold">Host a Session</h2>
+   <button id="c-btn" class="bp w-full py-3 rounded-xl font-semibold">Create New Game</button>
+   <div class="flex gap-2"><input id="r-code" class="inp font-mono font-bold tracking-widest uppercase" placeholder="OM-492" maxlength="6"><button id="r-btn" class="px-5 rounded-xl bg-slate-800 border border-slate-700 font-semibold text-sm">Open</button></div>
+   <p class="text-xs text-slate-500">After creating a game, copy the <b>Teacher Link</b>. It carries your secret key, so only you can host that game, from any device. Don't share it.</p></div>
+ </div></main></section>
+<section id="v-student" class="hidden min-h-screen"><div id="s-head"></div><main id="s-main" class="max-w-5xl mx-auto px-4 py-6 space-y-5"></main></section>
+<section id="v-host" class="hidden min-h-screen"><div id="h-head"></div><main id="h-main" class="max-w-7xl mx-auto px-4 py-6 space-y-5"></main></section>
+<div id="toasts" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 items-end"></div>
 
 <script>
-/* ============================================================================
-   FIREBASE CONFIG — SDM Simulation Project
-   ============================================================================ */
-const firebaseConfig = {
-  apiKey: "AIzaSyAkkJhtXJa5GaA1truFtjW4A0xuxX3NaOo",
-  authDomain: "sdm-simulation.firebaseapp.com",
-  databaseURL: "https://sdm-simulation-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "sdm-simulation",
-  storageBucket: "sdm-simulation.firebasestorage.app",
-  messagingSenderId: "62337251756",
-  appId: "1:62337251756:web:aab8dd642057669fbee209",
-  measurementId: "G-CLC6NHHRJS"
-};
-/* ============================================================================ */
-
-if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_")) {
-  document.body.innerHTML = `<div class="min-h-screen flex items-center justify-center p-8">
-    <div class="glass-card max-w-lg p-8 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="alert-triangle" class="w-7 h-7 text-red-400"></i>
-      </div>
-      <h2 class="text-xl font-bold mb-2">Firebase Not Configured</h2>
-      <p class="text-sm text-slate-400">Open <code class="text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded">index.html</code> and paste your Firebase Realtime Database credentials into the <code class="text-indigo-300 bg-slate-800 px-1.5 py-0.5 rounded">firebaseConfig</code> block near the top of the script.</p>
-    </div></div>`;
-  lucide.createIcons();
-  throw new Error("Firebase config missing");
-}
-
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-/* ============================ CONSTANTS ============================ */
-const PRICE_MIN = 10, PRICE_MAX = 50, UNIT_COST = 8;
-const MARKET_SIZE = 600, WALK_AWAY_PRICE = 45;
-const CAPACITIES = { 100: 800, 150: 1300, 200: 1900 };
-const TOTAL_ROUNDS = 8;
-const CHART_COLORS = ['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4'];
-
-/* ============================ STATE ============================ */
-const state = {
-  currentView: 'landing',
-  gameCode: null,
-  isHost: false,
-  playerId: null,
-  room: null,
-  studentLocal: { round: null, price: 30, capacity: 150, submitted: false },
-  lastRenderedRound: null,
-  chartInstances: {},
-  chartHashes: {},
-  chatAttachedPod: null,
-  roomListener: null,
-  chatListener: null,
-};
-
-/* ============================ UTILITIES ============================ */
-function toast(msg, type = 'info') {
-  const colors = {
-    info: 'bg-indigo-600 border-indigo-400',
-    success: 'bg-emerald-600 border-emerald-400',
-    error: 'bg-red-600 border-red-400',
-    warn: 'bg-amber-600 border-amber-400',
-  };
-  const icons = { info: 'info', success: 'check-circle', error: 'alert-circle', warn: 'alert-triangle' };
-  const el = document.createElement('div');
-  el.className = `animate-slide-in ${colors[type] || colors.info} border text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium max-w-sm`;
-  el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 flex-shrink-0"></i><span>${esc(msg)}</span>`;
-  document.getElementById('toast-container').appendChild(el);
-  lucide.createIcons();
-  setTimeout(() => { el.style.transition = 'all .3s'; el.style.opacity = '0'; el.style.transform = 'translateX(120%)'; setTimeout(() => el.remove(), 320); }, 3200);
-}
-
-function esc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function fmt(n) {
-  if (n == null || isNaN(n)) return '—';
-  return Number(n).toLocaleString('en-IN');
-}
-
-function rupee(n) {
-  if (n == null || isNaN(n)) return '—';
-  return '₹' + Number(n).toLocaleString('en-IN');
-}
-
-function hashData(obj) {
-  try { return JSON.stringify(obj); } catch { return String(Math.random()); }
-}
-
-function randomGameCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = 'OM-';
-  for (let i = 0; i < 3; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
-}
-
-async function uniqueGameCode() {
-  for (let i = 0; i < 10; i++) {
-    const c = randomGameCode();
-    const snap = await db.ref(`rooms/${c}`).once('value');
-    if (!snap.exists()) return c;
-  }
-  throw new Error('Could not generate unique game code');
-}
-
-function getPhase(round) {
-  if (!round || round < 1) return 0;
-  if (round <= 3) return 1;
-  if (round <= 6) return 2;
-  return 3;
-}
-
-function phaseMeta(p) {
-  return {
-    1: { label: 'Blind Market', cls: 'phase-1', icon: 'eye-off', desc: 'Rival actions hidden — you only see your own results.' },
-    2: { label: 'Transparent Market', cls: 'phase-2', icon: 'eye', desc: 'Full pod history unlocked. Study your rivals.' },
-    3: { label: 'Cheap Talk & Shocks', cls: 'phase-3', icon: 'message-circle', desc: 'Pod chat open. Demand shocks possible.' },
-  }[p] || { label: 'Lobby', cls: 'phase-2', icon: 'users', desc: 'Waiting for instructor.' };
-}
-
-function fixedCostFor(cap) { return CAPACITIES[cap] || 1300; }
-
-/* ============================ CHARTS ============================ */
-function updateChart(id, hash, configFn) {
-  if (state.chartInstances[id] && state.chartHashes[id] === hash) return;
-  if (state.chartInstances[id]) { try { state.chartInstances[id].destroy(); } catch {} delete state.chartInstances[id]; }
-  const canvas = document.getElementById(id);
-  if (!canvas) return;
-  state.chartHashes[id] = hash;
-  state.chartInstances[id] = new Chart(canvas, configFn());
-}
-
-function destroyChart(id) {
-  if (state.chartInstances[id]) { try { state.chartInstances[id].destroy(); } catch {} delete state.chartInstances[id]; delete state.chartHashes[id]; }
-}
-
-function destroyAllCharts() {
-  Object.keys(state.chartInstances).forEach(destroyChart);
-}
-
-const chartOptsBase = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 11 }, usePointStyle: true, padding: 14 } },
-    tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1, titleColor: '#f1f5f9', bodyColor: '#cbd5e1', padding: 10, cornerRadius: 8 }
-  },
-  scales: {
-    x: { ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }, grid: { color: 'rgba(51,65,85,.35)' } },
-    y: { ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }, grid: { color: 'rgba(51,65,85,.35)' } }
-  }
-};
-
-/* ============================ NAVIGATION ============================ */
-function showView(name) {
-  ['landing', 'student', 'instructor'].forEach(v => {
-    const el = document.getElementById('view-' + v);
-    if (el) el.classList.toggle('hidden', v !== name);
-  });
-  state.currentView = name;
-  window.scrollTo({ top: 0, behavior: 'instant' });
-}
-
-function setURL(params) {
-  const u = new URL(window.location.href);
-  u.search = '';
-  Object.entries(params).forEach(([k, v]) => { if (v != null) u.searchParams.set(k, v); });
-  window.history.pushState(null, '', u.toString());
-}
-
-/* ============================ ROOM SUBSCRIPTION ============================ */
-function subscribeRoom() {
-  if (state.roomListener) state.roomListener.off();
-  state.roomListener = db.ref(`rooms/${state.gameCode}`);
-  state.roomListener.on('value', snap => {
-    state.room = snap.val();
-    if (!state.room) {
-      toast('This game session no longer exists.', 'error');
-      leaveSession();
-      return;
-    }
-    if (state.isHost) renderInstructor();
-    else renderStudent();
-  });
-}
-
-function leaveSession() {
-  if (state.roomListener) { state.roomListener.off(); state.roomListener = null; }
-  if (state.chatListener) { state.chatListener.off(); state.chatListener = null; }
-  destroyAllCharts();
-  localStorage.removeItem('sim_gameCode');
-  localStorage.removeItem('sim_playerId');
-  localStorage.removeItem('sim_studentName');
-  localStorage.removeItem('sim_rollNumber');
-  state.gameCode = null; state.isHost = false; state.playerId = null; state.room = null;
-  state.studentLocal = { round: null, price: 30, capacity: 150, submitted: false };
-  state.lastRenderedRound = null;
-  state.chatAttachedPod = null;
-  setURL({});
-  renderLanding();
-  showView('landing');
-}
-
-/* ============================ LANDING ============================ */
-function renderLanding(prefill = {}) {
-  const code = prefill.room || '';
-  const jc = document.getElementById('join-code');
-  const rc = document.getElementById('resume-code');
-  if (jc) jc.value = code.toUpperCase();
-  if (rc) rc.value = code.toUpperCase();
-  lucide.createIcons();
-}
-
-async function joinGame() {
-  const code = (document.getElementById('join-code').value || '').trim().toUpperCase();
-  const name = (document.getElementById('join-name').value || '').trim();
-  const roll = (document.getElementById('join-roll').value || '').trim();
-  if (!code || code.length < 4) return toast('Enter a valid game code', 'error');
-  if (!name) return toast('Enter your name', 'error');
-  if (!roll) return toast('Enter your roll number', 'error');
-
-  const btn = document.getElementById('join-btn');
-  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Joining...'; lucide.createIcons();
-
-  try {
-    const snap = await db.ref(`rooms/${code}`).once('value');
-    if (!snap.exists()) throw new Error('Game code not found. Check with your instructor.');
-    const room = snap.val();
-    if (room.status === 'FINISHED') throw new Error('This game has already ended.');
-    if (room.status !== 'LOBBY') throw new Error('This game has already started — joining is closed.');
-
-    const playerId = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    await db.ref(`rooms/${code}/players/${playerId}`).set({
-      name, rollNumber: roll, isBot: false, joinedAt: Date.now(), pod: null
-    });
-    localStorage.setItem('sim_gameCode', code);
-    localStorage.setItem('sim_playerId', playerId);
-    localStorage.setItem('sim_studentName', name);
-    localStorage.setItem('sim_rollNumber', roll);
-    enterStudent(code, playerId);
-    toast('Joined! Waiting for instructor to start.', 'success');
-  } catch (e) {
-    toast(e.message || 'Failed to join', 'error');
-    btn.disabled = false; btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> Join Game'; lucide.createIcons();
-  }
-}
-
-async function enterStudent(code, playerId) {
-  const snap = await db.ref(`rooms/${code}/players/${playerId}`).once('value');
-  if (!snap.exists()) {
-    localStorage.removeItem('sim_playerId');
-    localStorage.removeItem('sim_gameCode');
-    toast('Your previous session expired. Please rejoin.', 'warn');
-    renderLanding({ room: code });
-    showView('landing');
-    return;
-  }
-  state.gameCode = code; state.playerId = playerId; state.isHost = false;
-  setURL({ room: code });
-  showView('student');
-  subscribeRoom();
-}
-
-async function createGame() {
-  const btn = document.getElementById('create-btn');
-  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Creating...'; lucide.createIcons();
-  try {
-    const code = await uniqueGameCode();
-    await db.ref(`rooms/${code}`).set({
-      status: 'LOBBY', round: 0, demandShock: false, createdAt: Date.now()
-    });
-    enterInstructor(code);
-    toast(`Game ${code} created — share the code!`, 'success');
-  } catch (e) {
-    toast(e.message || 'Failed to create game', 'error');
-    btn.disabled = false; btn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i> Create New Game'; lucide.createIcons();
-  }
-}
-
-async function enterInstructor(code) {
-  const snap = await db.ref(`rooms/${code}`).once('value');
-  if (!snap.exists()) { toast('Game not found', 'error'); renderLanding({ room: code }); showView('landing'); return; }
-  state.gameCode = code; state.isHost = true; state.playerId = null;
-  setURL({ room: code, host: '1' });
-  showView('instructor');
-  subscribeRoom();
-}
-
-/* ============================ STUDENT RENDER ============================ */
-function myPod() {
-  if (!state.room || !state.playerId) return null;
-  const p = state.room.players?.[state.playerId];
-  return p ? p.pod : null;
-}
-
-function podMembers(podNum) {
-  if (!state.room?.players) return [];
-  return Object.entries(state.room.players)
-    .filter(([, p]) => p.pod === podNum)
-    .map(([id, p]) => ({ id, ...p }));
-}
-
-function initStateForRound() {
-  const r = state.room;
-  const round = r.round;
-  const existing = r.decisions?.[round]?.[state.playerId];
-  if (existing) {
-    state.studentLocal = { round, price: existing.price, capacity: existing.capacity, submitted: true };
-    return;
-  }
-  const prev = r.decisions?.[round - 1]?.[state.playerId];
-  state.studentLocal = { round, price: prev?.price ?? 30, capacity: prev?.capacity ?? 150, submitted: false };
-}
-
-function myResults() {
-  const out = {};
-  if (!state.room?.results) return out;
-  for (const [r, roundRes] of Object.entries(state.room.results)) {
-    if (roundRes?.[state.playerId]) out[r] = roundRes[state.playerId];
-  }
-  return out;
-}
-
-function cumulativeProfit() {
-  return Object.values(myResults()).reduce((s, r) => s + (r.profit || 0), 0);
-}
-
-function renderStudent() {
-  const r = state.room;
-  if (!r) return;
-  const phase = getPhase(r.round);
-
-  if (r.status === 'LOBBY') {
-    document.getElementById('student-header').innerHTML = `
-      <div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center"><i data-lucide="user-round" class="w-4 h-4 text-emerald-400"></i></div>
-          <div class="min-w-0">
-            <div class="font-semibold text-sm truncate">${esc(r.players?.[state.playerId]?.name || 'You')}</div>
-            <div class="text-xs text-slate-500">${esc(r.players?.[state.playerId]?.rollNumber || '')} · ${esc(state.gameCode)}</div>
-          </div>
-          <div class="ml-auto phase-pill phase-2"><i data-lucide="users" class="w-3 h-3"></i> Lobby</div>
-        </div>
-      </div>`;
-    document.getElementById('student-main').innerHTML = `
-      <div class="glass-card p-10 text-center animate-fade-up">
-        <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto mb-5 pulse-dot">
-          <i data-lucide="hourglass" class="w-8 h-8 text-indigo-400"></i>
-        </div>
-        <h2 class="text-xl font-bold mb-2">You're in the lobby</h2>
-        <p class="text-sm text-slate-400 max-w-md mx-auto">Waiting for your instructor to assign pods and start the simulation. Keep this tab open.</p>
-        <div class="mt-6 inline-flex items-center gap-2 text-xs text-slate-500 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2">
-          <i data-lucide="users" class="w-3.5 h-3.5"></i> ${Object.keys(r.players || {}).length} player${Object.keys(r.players || {}).length === 1 ? '' : 's'} joined
-        </div>
-      </div>`;
-    lucide.createIcons();
-    return;
-  }
-
-  const pod = myPod();
-  const meta = phaseMeta(phase);
-  const totalProfit = cumulativeProfit();
-
-  /* Header */
-  document.getElementById('student-header').innerHTML = `
-    <div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center"><i data-lucide="user-round" class="w-4 h-4 text-emerald-400"></i></div>
-        <div class="min-w-0">
-          <div class="font-semibold text-sm truncate">${esc(r.players?.[state.playerId]?.name || 'You')}</div>
-          <div class="text-xs text-slate-500">${esc(r.players?.[state.playerId]?.rollNumber || '')} · Pod #${pod ?? '—'}</div>
-        </div>
-        <div class="ml-auto flex items-center gap-2 flex-wrap">
-          <span class="phase-pill ${meta.cls}"><i data-lucide="${meta.icon}" class="w-3 h-3"></i>${meta.label}</span>
-          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold">Round ${r.round} / ${TOTAL_ROUNDS}</span>
-          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-300">${rupee(totalProfit)}</span>
-        </div>
-      </div>
-      <div class="max-w-5xl mx-auto px-4 pb-2 -mt-1 flex items-center gap-2 text-[11px] text-slate-500">
-        <i data-lucide="info" class="w-3 h-3"></i>${meta.desc}
-        ${r.demandShock ? '<span class="ml-2 px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-bold">DEMAND SHOCK −30%</span>' : ''}
-      </div>
-    </div>`;
-
-  const main = document.getElementById('student-main');
-  const phaseChanged = state.lastRenderedRound !== r.round;
-
-  /* If round changed, rebuild the whole main area (decision console included) */
-  if (phaseChanged) {
-    state.lastRenderedRound = r.round;
-    initStateForRound();
-    main.innerHTML = studentMainHTML();
-    wireDecisionConsole();
-    if (phase >= 2) attachChat(pod);
-    updateCalculator();
-    updateLockInButton();
-  } else {
-    /* Only update dynamic bits */
-    updateCalculator();
-    updateLockInButton();
-  }
-
-  /* Charts (hash-guarded) */
-  renderStudentCharts(phase, pod);
-
-  /* Ledger (safe to rebuild) */
-  const ledgerEl = document.getElementById('student-ledger');
-  if (ledgerEl) ledgerEl.innerHTML = ledgerHTML(phase, pod);
-
-  /* FINISHED banner */
-  if (r.status === 'FINISHED') {
-    const banner = document.getElementById('finished-banner');
-    if (banner) banner.classList.remove('hidden');
-  }
-
-  lucide.createIcons();
-}
-
-function studentMainHTML() {
-  const r = state.room;
-  const phase = getPhase(r.round);
-  const finished = r.status === 'FINISHED';
-  return `
-    ${finished ? `<div id="finished-banner" class="glass-card p-5 border-emerald-500/40 bg-emerald-500/5 flex items-center gap-3 animate-fade-up">
-      <i data-lucide="trophy" class="w-6 h-6 text-emerald-400"></i>
-      <div><div class="font-bold text-emerald-300">Simulation complete</div><div class="text-xs text-slate-400">Final cumulative profit: <strong class="text-white">${rupee(cumulativeProfit())}</strong></div></div>
-    </div>` : ''}
-
-    <!-- Decision Console -->
-    <div class="glass-card p-5 sm:p-6 animate-fade-up">
-      <div class="flex items-center gap-2 mb-4">
-        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-400"></i>
-        <h3 class="font-bold text-base">Your Decision — Round ${r.round}</h3>
-        <span id="submitted-badge" class="ml-auto text-xs font-semibold"></span>
-      </div>
-
-      <div class="mb-6">
-        <div class="flex items-baseline justify-between mb-2">
-          <label class="text-sm font-semibold text-slate-300">Unit Price</label>
-          <div class="text-2xl font-black gradient-text" id="price-display">₹30</div>
-        </div>
-        <input id="price-slider" type="range" min="${PRICE_MIN}" max="${PRICE_MAX}" step="1" value="${state.studentLocal.price}" class="w-full">
-        <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>₹${PRICE_MIN}</span><span>Unit cost ₹${UNIT_COST}</span><span>₹${PRICE_MAX}</span></div>
-      </div>
-
-      <div class="mb-6">
-        <label class="text-sm font-semibold text-slate-300 mb-2 block">Capacity Tier</label>
-        <div class="grid grid-cols-3 gap-2 sm:gap-3">
-          ${[100, 150, 200].map(cap => `
-            <div class="cap-card ${state.studentLocal.capacity === cap ? 'active' : ''} rounded-xl border border-slate-700 bg-slate-900/50 p-3 text-center" data-capacity="${cap}">
-              <div class="text-lg font-black">${cap}</div>
-              <div class="text-[10px] text-slate-400 uppercase tracking-wide">units</div>
-              <div class="text-xs text-amber-300 font-semibold mt-1">${rupee(CAPACITIES[cap])}</div>
-              <div class="text-[10px] text-slate-500">fixed cost</div>
-            </div>`).join('')}
-        </div>
-      </div>
-
-      <!-- Live calculator -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
-        <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3 text-center">
-          <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Contribution / unit</div>
-          <div class="text-base sm:text-lg font-bold text-indigo-300 mt-0.5" id="calc-margin">₹22</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3 text-center">
-          <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Break-even units</div>
-          <div class="text-base sm:text-lg font-bold text-amber-300 mt-0.5" id="calc-breakeven">60</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3 text-center">
-          <div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Max possible profit</div>
-          <div class="text-base sm:text-lg font-bold text-emerald-300 mt-0.5" id="calc-maxprofit">₹2,000</div>
-        </div>
-      </div>
-
-      <button id="lock-in-btn" class="btn-primary w-full py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2" ${finished ? 'disabled' : ''}>
-        <i data-lucide="lock" class="w-4 h-4"></i> Lock In Decision
-      </button>
-      <p class="text-[11px] text-slate-500 text-center mt-2">You can update your decision until the instructor resolves the round.</p>
-    </div>
-
-    <!-- Charts -->
-    <div class="grid md:grid-cols-2 gap-4">
-      <div class="glass-card p-4">
-        <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i> Your Profit &amp; Utilization</h3>
-        <div class="h-56"><canvas id="chart-student-profit"></canvas></div>
-      </div>
-      <div class="glass-card p-4">
-        <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="line-chart" class="w-4 h-4 text-emerald-400"></i> Pod Price Comparison ${phase === 1 ? '<span class="text-[10px] text-slate-500 font-normal">(rivals hidden)</span>' : ''}</h3>
-        <div class="h-56"><canvas id="chart-student-prices"></canvas></div>
-      </div>
-    </div>
-
-    <!-- Chat (phase 3 only) -->
-    ${phase >= 3 && !finished ? `
-    <div class="glass-card p-4">
-      <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i> Pod ${myPod()} Negotiation Chat</h3>
-      <div id="chat-messages" class="h-48 overflow-y-auto space-y-1.5 mb-2 pr-1 text-sm"></div>
-      <div class="flex gap-2">
-        <input id="chat-input" type="text" maxlength="240" placeholder="Type a message…" class="flex-1 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm">
-        <button id="chat-send" class="px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm transition flex items-center gap-1.5"><i data-lucide="send" class="w-3.5 h-3.5"></i>Send</button>
-      </div>
-    </div>` : ''}
-
-    <!-- Ledger -->
-    <div class="glass-card p-4">
-      <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="table" class="w-4 h-4 text-amber-400"></i> Market Ledger</h3>
-      <div id="student-ledger" class="overflow-x-auto"></div>
-    </div>
-  `;
-}
-
-function ledgerHTML(phase, pod) {
-  const r = state.room;
-  const allRounds = Object.keys(r.results || {}).map(Number).sort((a, b) => a - b);
-  if (allRounds.length === 0) return `<div class="text-center text-sm text-slate-500 py-6">No results yet — decisions will appear here after the instructor resolves Round 1.</div>`;
-
-  const members = podMembers(pod);
-  const isTransparent = phase >= 2 || r.status === 'FINISHED';
-
-  if (isTransparent) {
-    let html = `<table class="w-full text-xs sm:text-sm"><thead><tr class="text-slate-400 border-b border-slate-800">
-      <th class="text-left py-2 px-2 font-semibold">Round</th>
-      <th class="text-left py-2 px-2 font-semibold">Firm</th>
-      <th class="text-right py-2 px-2 font-semibold">Price</th>
-      <th class="text-right py-2 px-2 font-semibold">Cap</th>
-      <th class="text-right py-2 px-2 font-semibold">Demand</th>
-      <th class="text-right py-2 px-2 font-semibold">Sales</th>
-      <th class="text-right py-2 px-2 font-semibold">Profit</th>
-    </tr></thead><tbody>`;
-    for (const round of allRounds) {
-      const roundRes = r.results[round];
-      for (const m of members) {
-        const res = roundRes?.[m.id];
-        if (!res) continue;
-        const isMe = m.id === state.playerId;
-        html += `<tr class="${isMe ? 'bg-indigo-500/10' : ''} border-b border-slate-800/50">
-          <td class="py-1.5 px-2 text-slate-400">R${round}</td>
-          <td class="py-1.5 px-2 font-medium ${isMe ? 'text-emerald-300' : 'text-slate-300'}">${esc(m.name)}${isMe ? ' (you)' : ''}${m.isBot ? ' <span class="text-[9px] text-slate-500">BOT</span>' : ''}</td>
-          <td class="py-1.5 px-2 text-right">₹${res.price}</td>
-          <td class="py-1.5 px-2 text-right">${res.capacity}</td>
-          <td class="py-1.5 px-2 text-right">${res.demand}</td>
-          <td class="py-1.5 px-2 text-right">${res.sales}</td>
-          <td class="py-1.5 px-2 text-right font-semibold ${res.profit >= 0 ? 'text-emerald-300' : 'text-red-300'}">${rupee(res.profit)}</td>
-        </tr>`;
-      }
-    }
-    html += `</tbody></table>`;
-    return html;
-  }
-
-  /* Phase 1: only own row */
-  let html = `<table class="w-full text-xs sm:text-sm"><thead><tr class="text-slate-400 border-b border-slate-800">
-    <th class="text-left py-2 px-2 font-semibold">Round</th>
-    <th class="text-right py-2 px-2 font-semibold">Price</th>
-    <th class="text-right py-2 px-2 font-semibold">Cap</th>
-    <th class="text-right py-2 px-2 font-semibold">Demand</th>
-    <th class="text-right py-2 px-2 font-semibold">Sales</th>
-    <th class="text-right py-2 px-2 font-semibold">Profit</th>
-  </tr></thead><tbody>`;
-  for (const round of allRounds) {
-    const res = r.results[round]?.[state.playerId];
-    if (!res) continue;
-    html += `<tr class="border-b border-slate-800/50">
-      <td class="py-1.5 px-2 text-slate-400">R${round}</td>
-      <td class="py-1.5 px-2 text-right">₹${res.price}</td>
-      <td class="py-1.5 px-2 text-right">${res.capacity}</td>
-      <td class="py-1.5 px-2 text-right">${res.demand}</td>
-      <td class="py-1.5 px-2 text-right">${res.sales}</td>
-      <td class="py-1.5 px-2 text-right font-semibold ${res.profit >= 0 ? 'text-emerald-300' : 'text-red-300'}">${rupee(res.profit)}</td>
-    </tr>`;
-  }
-  html += `</tbody></table><p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1"><i data-lucide="eye-off" class="w-3 h-3"></i>Rival data is hidden until Phase 2 (Round 4).</p>`;
-  return html;
-}
-
-function renderStudentCharts(phase, pod) {
-  const r = state.room;
-  const results = myResults();
-  const rounds = Object.keys(results).map(Number).sort((a, b) => a - b);
-  const labels = rounds.map(x => 'R' + x);
-  const profits = rounds.map(x => results[x].profit);
-  const util = rounds.map(x => results[x].capacity ? Math.round((results[x].sales / results[x].capacity) * 100) : 0);
-
-  const profitHash = hashData({ rounds, profits, util, round: r.round });
-  updateChart('chart-student-profit', profitHash, () => ({
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Net Profit (₹)', data: profits, backgroundColor: 'rgba(99,102,241,.7)', borderColor: '#6366f1', borderWidth: 1, borderRadius: 6, yAxisID: 'y' },
-        { label: 'Utilization %', data: util, type: 'line', borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.15)', tension: .35, fill: true, pointBackgroundColor: '#34d399', pointRadius: 4, yAxisID: 'y1' }
-      ]
-    },
-    options: {
-      ...chartOptsBase,
-      scales: {
-        ...chartOptsBase.scales,
-        y: { ...chartOptsBase.scales.y, position: 'left', ticks: { ...chartOptsBase.scales.y.ticks, callback: v => '₹' + v } },
-        y1: { position: 'right', min: 0, max: 100, ticks: { color: '#64748b', font: { size: 11 }, callback: v => v + '%' }, grid: { display: false } }
-      }
-    }
-  }));
-
-  /* Pod price comparison */
-  const members = podMembers(pod);
-  const showAll = phase >= 2 || r.status === 'FINISHED';
-  const datasets = (showAll ? members : members.filter(m => m.id === state.playerId)).map((m, i) => {
-    const data = rounds.map(rd => r.results[rd]?.[m.id]?.price ?? null);
-    const isMe = m.id === state.playerId;
-    const color = isMe ? '#34d399' : CHART_COLORS[i % CHART_COLORS.length];
-    return {
-      label: m.name + (isMe ? ' (you)' : '') + (m.isBot ? ' [BOT]' : ''),
-      data,
-      borderColor: color,
-      backgroundColor: color + '22',
-      borderWidth: isMe ? 3 : 2,
-      tension: .35,
-      pointRadius: isMe ? 5 : 3,
-      pointBackgroundColor: color,
-      spanGaps: true
-    };
-  });
-  const priceHash = hashData({ round: r.round, showAll, datasets: datasets.map(d => d.data) });
-  updateChart('chart-student-prices', priceHash, () => ({
-    type: 'line',
-    data: { labels, datasets },
-    options: {
-      ...chartOptsBase,
-      scales: {
-        ...chartOptsBase.scales,
-        y: { ...chartOptsBase.scales.y, ticks: { ...chartOptsBase.scales.y.ticks, callback: v => '₹' + v } }
-      }
-    }
-  }));
-}
-
-function updateCalculator() {
-  const price = state.studentLocal.price;
-  const cap = state.studentLocal.capacity;
-  const margin = price - UNIT_COST;
-  const fixed = fixedCostFor(cap);
-  const breakeven = margin > 0 ? Math.ceil(fixed / margin) : '∞';
-  const maxProfit = margin * cap - fixed;
-
-  const pd = document.getElementById('price-display');
-  if (pd) pd.textContent = '₹' + price;
-  const m = document.getElementById('calc-margin');
-  if (m) m.textContent = '₹' + margin;
-  const b = document.getElementById('calc-breakeven');
-  if (b) b.textContent = breakeven;
-  const mp = document.getElementById('calc-maxprofit');
-  if (mp) mp.textContent = '₹' + fmt(maxProfit);
-}
-
-function updateLockInButton() {
-  const btn = document.getElementById('lock-in-btn');
-  if (!btn) return;
-  const submitted = state.studentLocal.submitted;
-  const badge = document.getElementById('submitted-badge');
-  if (submitted) {
-    btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Decision Locked In · Update';
-    btn.classList.remove('btn-primary'); btn.classList.add('btn-success');
-    if (badge) badge.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Submitted</span>';
-  } else {
-    btn.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i> Lock In Decision';
-    btn.classList.add('btn-primary'); btn.classList.remove('btn-success');
-    if (badge) badge.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">⚠ Not submitted</span>';
-  }
-  lucide.createIcons();
-}
-
-function wireDecisionConsole() {
-  const slider = document.getElementById('price-slider');
-  if (slider) {
-    slider.addEventListener('input', e => {
-      state.studentLocal.price = parseInt(e.target.value);
-      updateCalculator();
-    });
-  }
-  document.querySelectorAll('.cap-card').forEach(card => {
-    card.addEventListener('click', () => {
-      state.studentLocal.capacity = parseInt(card.dataset.capacity);
-      document.querySelectorAll('.cap-card').forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-      updateCalculator();
-    });
-  });
-  const btn = document.getElementById('lock-in-btn');
-  if (btn) btn.addEventListener('click', submitDecision);
-}
-
-async function submitDecision() {
-  if (!state.room || state.room.status === 'FINISHED') return;
-  const round = state.room.round;
-  try {
-    await db.ref(`rooms/${state.gameCode}/decisions/${round}/${state.playerId}`).set({
-      price: state.studentLocal.price,
-      capacity: state.studentLocal.capacity,
-      submittedAt: Date.now()
-    });
-    state.studentLocal.submitted = true;
-    updateLockInButton();
-    toast('Decision locked in', 'success');
-  } catch (e) {
-    toast('Failed to submit: ' + e.message, 'error');
-  }
-}
-
-function attachChat(pod) {
-  if (!pod || state.chatAttachedPod === pod) return;
-  if (state.chatListener) state.chatListener.off();
-  state.chatAttachedPod = pod;
-  const container = document.getElementById('chat-messages');
-  if (container) container.innerHTML = '';
-  state.chatListener = db.ref(`rooms/${state.gameCode}/chat/${pod}`);
-  state.chatListener.on('child_added', snap => {
-    const msg = snap.val();
-    if (!msg) return;
-    const box = document.getElementById('chat-messages');
-    if (!box) return;
-    const isMe = msg.playerId === state.playerId;
-    const div = document.createElement('div');
-    div.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
-    div.innerHTML = `<div class="text-[10px] ${isMe ? 'text-emerald-400' : 'text-slate-400'} mb-0.5 px-1">${esc(msg.name)}</div>
-      <div class="px-3 py-1.5 rounded-lg max-w-[80%] text-sm ${isMe ? 'bg-emerald-600/80 text-white' : 'bg-slate-800 text-slate-200'}">${esc(msg.text)}</div>`;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  });
-
-  const input = document.getElementById('chat-input');
-  const sendBtn = document.getElementById('chat-send');
-  const send = async () => {
-    const text = (input.value || '').trim();
-    if (!text) return;
-    input.value = '';
-    const me = state.room.players?.[state.playerId];
-    await db.ref(`rooms/${state.gameCode}/chat/${pod}`).push({
-      playerId: state.playerId, name: me?.name || 'You', text, ts: Date.now()
-    });
-  };
-  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-  if (sendBtn) sendBtn.addEventListener('click', send);
-}
-
-/* ============================ INSTRUCTOR RENDER ============================ */
-function renderInstructor() {
-  const r = state.room;
-  if (!r) return;
-  renderInstructorHeader();
-  renderInstructorMain();
-  renderInstructorCharts();
-  lucide.createIcons();
-}
-
-function renderInstructorHeader() {
-  const r = state.room;
-  const status = r.status || 'LOBBY';
-  const statusMeta = {
-    LOBBY: { label: 'Lobby', cls: 'phase-2', icon: 'users' },
-    ACTIVE: { label: `Round ${r.round} / ${TOTAL_ROUNDS}`, cls: getPhase(r.round) === 1 ? 'phase-1' : getPhase(r.round) === 2 ? 'phase-2' : 'phase-3', icon: 'activity' },
-    FINISHED: { label: 'Finished', cls: 'phase-3', icon: 'flag' }
-  }[status];
-
-  document.getElementById('instructor-header').innerHTML = `
-    <div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
-        <div class="w-9 h-9 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center"><i data-lucide="presentation" class="w-4 h-4 text-indigo-400"></i></div>
-        <div class="min-w-0">
-          <div class="text-xs text-slate-500 uppercase tracking-wide font-semibold">Instructor Console</div>
-          <div class="font-mono font-black text-lg tracking-widest text-white">${esc(state.gameCode)}</div>
-        </div>
-        <div class="ml-auto flex items-center gap-2 flex-wrap">
-          <span class="phase-pill ${statusMeta.cls}"><i data-lucide="${statusMeta.icon}" class="w-3 h-3"></i>${statusMeta.label}</span>
-          <button id="copy-student-link" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition"><i data-lucide="link" class="w-3.5 h-3.5"></i>Student Link</button>
-          <button id="copy-teacher-link" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i>Teacher Link</button>
-          <button id="leave-btn" class="px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-600/40 text-red-300 text-xs font-semibold flex items-center gap-1.5 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i>Leave</button>
-        </div>
-      </div>
-    </div>`;
-  lucide.createIcons();
-
-  document.getElementById('copy-student-link').addEventListener('click', () => {
-    const url = location.origin + location.pathname + '?room=' + state.gameCode;
-    navigator.clipboard.writeText(url).then(() => toast('Student link copied', 'success')).catch(() => toast('Copy failed', 'error'));
-  });
-  document.getElementById('copy-teacher-link').addEventListener('click', () => {
-    const url = location.origin + location.pathname + '?room=' + state.gameCode + '&host=1';
-    navigator.clipboard.writeText(url).then(() => toast('Teacher link copied — bookmark it!', 'success')).catch(() => toast('Copy failed', 'error'));
-  });
-  document.getElementById('leave-btn').addEventListener('click', leaveSession);
-}
-
-function renderInstructorMain() {
-  const r = state.room;
-  const main = document.getElementById('instructor-main');
-  const players = r.players || {};
-  const humanCount = Object.values(players).filter(p => !p.isBot).length;
-
-  /* Submitted count */
-  const decisions = r.decisions?.[r.round] || {};
-  let submitted = 0;
-  for (const [pid, p] of Object.entries(players)) {
-    if (!p.isBot && p.pod && decisions[pid]) submitted++;
-  }
-  const totalHumansAssigned = Object.values(players).filter(p => !p.isBot && p.pod).length;
-
-  const canStart = r.status === 'LOBBY' && humanCount >= 2;
-  const canResolve = r.status === 'ACTIVE';
-
-  main.innerHTML = `
-    <!-- Control Bar -->
-    <div class="glass-card p-4 animate-fade-up">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="start-btn" class="btn-primary px-4 py-2.5 rounded-lg font-semibold text-sm flex items-center gap-2" ${canStart ? '' : 'disabled'}>
-          <i data-lucide="play" class="w-4 h-4"></i>Assign Pods &amp; Start
-        </button>
-        <button id="resolve-btn" class="btn-success px-4 py-2.5 rounded-lg font-semibold text-sm flex items-center gap-2" ${canResolve ? '' : 'disabled'}>
-          <i data-lucide="check-circle" class="w-4 h-4"></i>Resolve Round ${r.round || 0}
-          ${canResolve ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-black/20 text-[11px] font-bold">${submitted}/${totalHumansAssigned}</span>` : ''}
-        </button>
-        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800">
-          <span class="text-xs font-semibold text-slate-300">Demand Shock (−30%)</span>
-          <label class="toggle"><input type="checkbox" id="shock-toggle" ${r.demandShock ? 'checked' : ''}><span class="slider"></span></label>
-        </div>
-        <button id="export-btn" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold flex items-center gap-2 transition" ${Object.keys(r.results || {}).length ? '' : 'disabled'}>
-          <i data-lucide="download" class="w-4 h-4"></i>Export CSV
-        </button>
-        <div class="ml-auto flex items-center gap-2 text-xs text-slate-400">
-          <span class="px-2 py-1 rounded-full bg-slate-800 border border-slate-700"><strong class="text-white">${humanCount}</strong> joined</span>
-          ${r.status !== 'LOBBY' ? `<span class="px-2 py-1 rounded-full bg-slate-800 border border-slate-700"><strong class="text-white">${new Set(Object.values(players).map(p => p.pod).filter(Boolean)).size}</strong> pods</span>` : ''}
-        </div>
-      </div>
-      ${r.status === 'FINISHED' ? '<div class="mt-3 text-sm text-emerald-300 flex items-center gap-2"><i data-lucide="flag" class="w-4 h-4"></i> Simulation finished. Export the dataset or leave the session.</div>' : ''}
-    </div>
-
-    <!-- Roster -->
-    <div class="glass-card p-4">
-      <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-indigo-400"></i> ${r.status === 'LOBBY' ? 'Live Lobby Roster' : 'Pod Assignments'}</h3>
-      <div id="roster-container">${rosterHTML()}</div>
-    </div>
-
-    <!-- Charts -->
-    <div class="grid md:grid-cols-2 gap-4">
-      <div class="glass-card p-4">
-        <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i> Class Trends</h3>
-        <div class="h-64"><canvas id="chart-instructor-trends"></canvas></div>
-      </div>
-      <div class="glass-card p-4">
-        <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Top 10 Leaderboard</h3>
-        <div class="h-64"><canvas id="chart-instructor-leaderboard"></canvas></div>
-      </div>
-    </div>
-  `;
-
-  lucide.createIcons();
-
-  document.getElementById('start-btn').addEventListener('click', startGame);
-  document.getElementById('resolve-btn').addEventListener('click', resolveRound);
-  document.getElementById('export-btn').addEventListener('click', exportCSV);
-  document.getElementById('shock-toggle').addEventListener('change', toggleShock);
-}
-
-function rosterHTML() {
-  const r = state.room;
-  const players = r.players || {};
-  const list = Object.entries(players).map(([id, p]) => ({ id, ...p }));
-  if (list.length === 0) return `<div class="text-center text-sm text-slate-500 py-6">No students have joined yet. Share the Student Link.</div>`;
-
-  if (r.status === 'LOBBY') {
-    return `<div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-      ${list.filter(p => !p.isBot).map(p => `
-        <div class="rounded-lg bg-slate-900/60 border border-slate-800 px-3 py-2 animate-fade-up">
-          <div class="font-semibold text-sm truncate">${esc(p.name)}</div>
-          <div class="text-[11px] text-slate-500 font-mono">${esc(p.rollNumber)}</div>
-        </div>`).join('')}
-    </div>`;
-  }
-
-  const pods = {};
-  list.forEach(p => { if (p.pod) { (pods[p.pod] = pods[p.pod] || []).push(p); } });
-  return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-    ${Object.entries(pods).sort((a, b) => +a[0] - +b[0]).map(([pod, members]) => `
-      <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3">
-        <div class="text-xs uppercase tracking-wide font-bold text-indigo-300 mb-2">Pod ${pod}</div>
-        <div class="space-y-1">
-          ${members.map(m => `
-            <div class="flex items-center gap-2 text-sm">
-              <span class="w-1.5 h-1.5 rounded-full ${m.isBot ? 'bg-slate-500' : 'bg-emerald-400'}"></span>
-              <span class="truncate ${m.id === state.playerId ? 'text-emerald-300' : 'text-slate-300'}">${esc(m.name)}</span>
-              ${m.isBot ? '<span class="text-[9px] text-slate-500 ml-auto">BOT</span>' : `<span class="text-[10px] text-slate-500 font-mono ml-auto">${esc(m.rollNumber)}</span>`}
-            </div>`).join('')}
-        </div>
-      </div>`).join('')}
-  </div>`;
-}
-
-function renderInstructorCharts() {
-  const r = state.room;
-  const players = r.players || {};
-  const results = r.results || {};
-  const rounds = Object.keys(results).map(Number).sort((a, b) => a - b);
-  const labels = rounds.map(x => 'R' + x);
-
-  /* Trends: average price + average utilization */
-  const avgPrice = [], avgUtil = [];
-  for (const rd of rounds) {
-    const res = results[rd] || {};
-    const list = Object.values(res);
-    if (list.length === 0) { avgPrice.push(0); avgUtil.push(0); continue; }
-    avgPrice.push(+(list.reduce((s, x) => s + x.price, 0) / list.length).toFixed(1));
-    avgUtil.push(Math.round(list.reduce((s, x) => s + (x.capacity ? x.sales / x.capacity * 100 : 0), 0) / list.length));
-  }
-  const trendHash = hashData({ rounds, avgPrice, avgUtil, round: r.round });
-  updateChart('chart-instructor-trends', trendHash, () => ({
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Avg Price (₹)', data: avgPrice, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.15)', tension: .35, fill: true, pointBackgroundColor: '#6366f1', pointRadius: 4, yAxisID: 'y' },
-        { label: 'Avg Utilization %', data: avgUtil, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.1)', tension: .35, fill: true, pointBackgroundColor: '#34d399', pointRadius: 4, yAxisID: 'y1' }
-      ]
-    },
-    options: {
-      ...chartOptsBase,
-      scales: {
-        ...chartOptsBase.scales,
-        y: { ...chartOptsBase.scales.y, position: 'left', ticks: { ...chartOptsBase.scales.y.ticks, callback: v => '₹' + v } },
-        y1: { position: 'right', min: 0, max: 100, ticks: { ...chartOptsBase.scales.y.ticks, callback: v => v + '%' }, grid: { display: false } }
-      }
-    }
-  }));
-
-  /* Leaderboard: top 10 by cumulative profit */
-  const totals = [];
-  for (const [pid, p] of Object.entries(players)) {
-    let sum = 0;
-    for (const rd of rounds) sum += results[rd]?.[pid]?.profit || 0;
-    totals.push({ name: p.name + (p.isBot ? ' [BOT]' : ''), profit: sum, isBot: p.isBot });
-  }
-  totals.sort((a, b) => b.profit - a.profit);
-  const top = totals.slice(0, 10);
-  const lbHash = hashData({ top, round: r.round });
-  updateChart('chart-instructor-leaderboard', lbHash, () => ({
-    type: 'bar',
-    data: {
-      labels: top.map(t => t.name.length > 14 ? t.name.slice(0, 14) + '…' : t.name),
-      datasets: [{
-        label: 'Cumulative Profit (₹)',
-        data: top.map(t => t.profit),
-        backgroundColor: top.map(t => t.isBot ? 'rgba(100,116,139,.6)' : 'rgba(52,211,153,.7)'),
-        borderColor: top.map(t => t.isBot ? '#64748b' : '#34d399'),
-        borderWidth: 1, borderRadius: 6
-      }]
-    },
-    options: {
-      ...chartOptsBase,
-      indexAxis: 'y',
-      plugins: { ...chartOptsBase.plugins, legend: { display: false } },
-      scales: {
-        x: { ...chartOptsBase.scales.x, ticks: { ...chartOptsBase.scales.x.ticks, callback: v => '₹' + v } },
-        y: { ...chartOptsBase.scales.y, grid: { display: false } }
-      }
-    }
-  }));
-}
-
-/* ============================ GAME ENGINE ============================ */
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-async function startGame() {
-  const r = state.room;
-  const players = r.players || {};
-  const humans = Object.keys(players).filter(id => !players[id].isBot);
-  if (humans.length < 2) return toast('Need at least 2 students to start', 'error');
-
-  const shuffled = shuffle(humans);
-  const updates = {};
-  let podNum = 1, botIdx = 0;
-
-  for (let i = 0; i < shuffled.length; i += 4) {
-    const group = shuffled.slice(i, i + 4);
-    group.forEach(id => { updates[`players/${id}/pod`] = podNum; });
-    const botsNeeded = 4 - group.length;
-    for (let b = 0; b < botsNeeded; b++) {
-      botIdx++;
-      const botId = `bot_${podNum}_${b}_${Date.now().toString(36)}`;
-      updates[`players/${botId}`] = {
-        name: `AI_Firm_${botIdx}`, rollNumber: '—', isBot: true, pod: podNum, joinedAt: Date.now()
-      };
-    }
-    podNum++;
-  }
-
-  updates['status'] = 'ACTIVE';
-  updates['round'] = 1;
-  updates['demandShock'] = false;
-
-  try {
-    await db.ref(`rooms/${state.gameCode}`).update(updates);
-    toast(`Game started · ${podNum - 1} pods created`, 'success');
-  } catch (e) {
-    toast('Failed to start: ' + e.message, 'error');
-  }
-}
-
-async function resolveRound() {
-  const code = state.gameCode;
-  const snap = await db.ref(`rooms/${code}`).once('value');
-  const r = snap.val();
-  if (!r || r.status !== 'ACTIVE') return toast('No active round to resolve', 'warn');
-
-  const round = r.round;
-  const players = r.players || {};
-  const decisions = (r.decisions && r.decisions[round]) || {};
-  const prevDecisions = (r.decisions && r.decisions[round - 1]) || {};
-  const multiplier = r.demandShock ? 0.7 : 1.0;
-
-  /* Group by pod */
-  const pods = {};
-  for (const [pid, p] of Object.entries(players)) {
-    if (!p.pod) continue;
-    (pods[p.pod] = pods[p.pod] || []).push(pid);
-  }
-
-  const results = {};
-  const decisionBackfill = {};
-
-  for (const [podNum, members] of Object.entries(pods)) {
-    const podDecisions = {};
-    for (const pid of members) {
-      const p = players[pid];
-      let d = decisions[pid];
-      if (!d) {
-        if (p.isBot) {
-          const priceOpts = [22, 26, 30, 34];
-          d = { price: priceOpts[Math.floor(Math.random() * priceOpts.length)], capacity: 150 };
-        } else if (prevDecisions[pid]) {
-          d = { price: prevDecisions[pid].price, capacity: prevDecisions[pid].capacity };
-        } else {
-          d = { price: 30, capacity: 150 };
-        }
-        decisionBackfill[`decisions/${round}/${pid}`] = { ...d, auto: true };
-      }
-      podDecisions[pid] = d;
-    }
-
-    /* Logit shares with outside option */
-    const U0 = Math.exp(-0.12 * WALK_AWAY_PRICE);
-    let sumA = U0;
-    const attrs = {};
-    for (const pid of members) {
-      const A = Math.exp(-0.12 * podDecisions[pid].price);
-      attrs[pid] = A;
-      sumA += A;
-    }
-
-    for (const pid of members) {
-      const d = podDecisions[pid];
-      const share = attrs[pid] / sumA;
-      const demand = Math.round(share * MARKET_SIZE * multiplier);
-      const sales = Math.min(demand, d.capacity);
-      const fixed = fixedCostFor(d.capacity);
-      const profit = Math.round((d.price - UNIT_COST) * sales - fixed);
-      results[pid] = {
-        pod: parseInt(podNum),
-        price: d.price,
-        capacity: d.capacity,
-        share: +share.toFixed(4),
-        demand,
-        sales,
-        profit
-      };
-    }
-  }
-
-  const updates = { ...decisionBackfill };
-  updates[`results/${round}`] = results;
-
-  if (round >= TOTAL_ROUNDS) {
-    updates['status'] = 'FINISHED';
-  } else {
-    updates['round'] = round + 1;
-  }
-
-  try {
-    await db.ref(`rooms/${code}`).update(updates);
-    toast(round >= TOTAL_ROUNDS ? 'Final round resolved — simulation complete' : `Round ${round} resolved`, 'success');
-  } catch (e) {
-    toast('Failed to resolve: ' + e.message, 'error');
-  }
-}
-
-async function toggleShock(e) {
-  const on = e.target.checked;
-  try {
-    await db.ref(`rooms/${state.gameCode}/demandShock`).set(on);
-    toast(on ? 'Demand shock activated (−30%)' : 'Demand shock removed', on ? 'warn' : 'info');
-  } catch (err) {
-    toast('Failed: ' + err.message, 'error');
-  }
-}
-
-function exportCSV() {
-  const r = state.room;
-  const players = r.players || {};
-  const results = r.results || {};
-  const rows = [['Round', 'Pod', 'Player', 'Name', 'Roll', 'Price', 'Capacity', 'Demand', 'Sales', 'Share', 'Profit']];
-  const rounds = Object.keys(results).map(Number).sort((a, b) => a - b);
-  for (const rd of rounds) {
-    const roundRes = results[rd];
-    const entries = Object.entries(roundRes).map(([pid, res]) => ({ pid, ...res })).sort((a, b) => (a.pod - b.pod) || a.pid.localeCompare(b.pid));
-    for (const e of entries) {
-      const p = players[e.pid] || {};
-      rows.push([rd, e.pod, p.isBot ? 'BOT' : 'HUMAN', (p.name || '').replace(/,/g, ' '), p.rollNumber || '', e.price, e.capacity, e.demand, e.sales, (e.share || 0).toFixed(4), e.profit]);
-    }
-  }
-  const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `oligopoly_${state.gameCode}_${Date.now()}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast('Dataset exported', 'success');
-}
-
-/* ============================ BOOTSTRAP ============================ */
-async function bootstrap() {
-  lucide.createIcons();
-
-  /* Wire landing buttons */
-  document.getElementById('join-btn').addEventListener('click', joinGame);
-  document.getElementById('create-btn').addEventListener('click', createGame);
-  document.getElementById('resume-btn').addEventListener('click', () => {
-    const code = (document.getElementById('resume-code').value || '').trim().toUpperCase();
-    if (!code) return toast('Enter a game code', 'error');
-    enterInstructor(code);
-  });
-  ['join-code', 'resume-code'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
-  });
-
-  /* URL + storage routing */
-  const params = new URLSearchParams(location.search);
-  const urlRoom = params.get('room');
-  const urlHost = params.get('host') === '1';
-  const storedCode = localStorage.getItem('sim_gameCode');
-  const storedPlayer = localStorage.getItem('sim_playerId');
-
-  if (urlRoom && urlHost) {
-    enterInstructor(urlRoom.toUpperCase());
-  } else if (urlRoom && storedCode === urlRoom.toUpperCase() && storedPlayer) {
-    enterStudent(urlRoom.toUpperCase(), storedPlayer);
-  } else if (urlRoom) {
-    renderLanding({ room: urlRoom.toUpperCase() });
-    showView('landing');
-  } else if (storedCode && storedPlayer) {
-    enterStudent(storedCode, storedPlayer);
-  } else {
-    renderLanding();
-    showView('landing');
-  }
-}
-
-document.addEventListener('DOMContentLoaded', bootstrap);
-</script>
-</body>
-</html>
+const CFG={priceMin:10,priceMax:50,unitCost:8,market:600,walk:45,beta:0.12,shock:0.7,rounds:8,podSize:4,botFloor:22,caps:{100:800,150:1300,200:1900}};
+const fixedCost=c=>CFG.caps[c]||1300;
+const phaseOf=r=>!r||r<1?0:r<=Math.round(CFG.rounds*3/8)?1:r<=Math.round(CFG.rounds*6/8)?2:3;
+function rng(s){s=String(s);let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const profit=(p,cap,sales)=>Math.round((p-CFG.unitCost)*sales-fixedCost(cap));
+/* Logit demand + outside option; served cheapest-first, equal prices served together;
+   demand a firm cannot serve stays in the pool for dearer firms (capacity spillover). */
+function allocate(firms,shock){
+ const b=CFG.beta,U0=Math.exp(-b*CFG.walk),u=f=>Math.exp(-b*f.price)*(f.appeal||1);
+ let pool=CFG.market*(shock?CFG.shock:1);const m0=pool;const s=[...firms].sort((a,c)=>a.price-c.price),out={};
+ for(let i=0,j;i<s.length;i=j){j=i;while(j<s.length&&s[j].price===s[i].price)j++;
+  const den=U0+s.slice(i).reduce((t,f)=>t+u(f),0);let sold=0;
+  s.slice(i,j).forEach(f=>{const share=u(f)/den,d=share*pool,q=Math.min(d,f.cap);sold+=q;
+   out[f.id]={share:+(q/m0).toFixed(4),demand:Math.round(d),sales:Math.round(q)}});pool-=sold}
+ return out}
+function bot(id,prev,rivalPrices,round){
+ const r=rng(id+'|'+round);let price=30,cap=150;
+ if(prev){const mr=rivalPrices.length?Math.min(...rivalPrices):30,ut=prev.sales/prev.capacity;
+  cap=ut>.9?200:ut<.55?100:150;
+  if(prev.profit<0)price=Math.max(CFG.botFloor,mr-2);
+  else if(prev.price>mr+2)price=Math.max(CFG.botFloor,mr-1);
+  else{price=Math.max(CFG.botFloor,Math.min(prev.price,34));if(r()<.12)price=r()<.5?26:34}}
+ return{price,capacity:cap}}
+/* room: {players,appeals,demandShock,round,results}; decisions: {pid:{price,capacity}} -> {results,backfill} */
+function resolve(room,decisions){
+ const P=room.players||{},R=room.round,prevAll=(room.results||{})[R-1]||{},pods={},results={},backfill={};
+ Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+ Object.keys(pods).forEach(pod=>{const firms=[];
+  pods[pod].forEach(id=>{let d=decisions[id];
+   if(!d){const pr=prevAll[id];
+    d=P[id].isBot?bot(id,pr,pods[pod].filter(x=>x!==id&&prevAll[x]).map(x=>prevAll[x].price),R)
+      :pr?{price:pr.price,capacity:pr.capacity}:{price:30,capacity:150};
+    backfill[id]={price:d.price,capacity:d.capacity,auto:true}}
+   const price=Math.max(CFG.priceMin,Math.min(CFG.priceMax,Math.round(+d.price)||30));
+   const cap=CFG.caps[d.capacity]?+d.capacity:150;
+   firms.push({id,price,cap,appeal:(room.appeals||{})[id]||1})});
+  const a=allocate(firms,room.demandShock);
+  firms.forEach(f=>{const x=a[f.id];results[f.id]={pod:+pod,price:f.price,capacity:f.cap,share:x.share,demand:x.demand,sales:x.sales,profit:profit(f.price,f.cap,x.sales)}})});
+ return{results,backfill}}
+/* Symmetric 4-firm benchmarks (appeal=1): pure Nash profiles and best joint-profit price. */
+function bench(shock){const f=(p,c)=>[0,1,2,3].map(i=>({id:i,price:p,cap:c,appeal:1}));
+ const own=(a,b)=>{const x=allocate([{id:0,price:a.p,cap:a.c,appeal:1},...[1,2,3].map(i=>({id:i,price:b.p,cap:b.c,appeal:1}))],shock)[0];return profit(a.p,a.c,x.sales)};
+ const nash=[];let joint={pi:-1e9};
+ for(let p=CFG.priceMin;p<=CFG.priceMax;p++)for(const c of [100,150,200]){const pi=own({p,c},{p,c});
+  if(pi>joint.pi)joint={p,c,pi};
+  let ok=true;for(let q=CFG.priceMin;q<=CFG.priceMax&&ok;q++)for(const d of [100,150,200])if(own({p:q,c:d},{p,c})>pi+1){ok=false;break}
+  if(ok)nash.push({p,c,pi})}
+ let be=null;for(let p=CFG.priceMin;p<=CFG.priceMax&&be===null;p++)if(own({p,c:150},{p,c:150})>=0)be=p;
+ return{nash,joint,breakeven:be}}
+
+const Engine={CFG,allocate,resolve,bench,phaseOf,fixedCost};
+const FB={apiKey:"AIzaSyAkkJhtXJa5GaA1truFtjW4A0xuxX3NaOo",authDomain:"sdm-simulation.firebaseapp.com",databaseURL:"https://sdm-simulation-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sdm-simulation",storageBucket:"sdm-simulation.firebasestorage.app",messagingSenderId:"62337251756",appId:"1:62337251756:web:aab8dd642057669fbee209"};
+firebase.initializeApp(FB);const db=firebase.database(),auth=firebase.auth();
+const $=id=>document.getElementById(id),R=p=>db.ref(p);
+const COL=['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4'];
+const S={code:null,host:false,uid:null,key:null,room:null,dec:null,decs:{},chat:[],busy:false,subRound:null,local:{price:30,capacity:150,sent:false},subs:{},charts:{},chatPod:null};
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>n==null||isNaN(n)?'—':'₹'+Number(n).toLocaleString('en-IN');
+function toast(m,t){const c={error:'bg-red-600',success:'bg-emerald-600',warn:'bg-amber-600'}[t]||'bg-indigo-600';const e=document.createElement('div');
+ e.className=c+' text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium max-w-sm';e.textContent=m;$('toasts').appendChild(e);setTimeout(()=>e.remove(),3500)}
+const icons=()=>window.lucide&&lucide.createIcons();
+function view(v){['landing','student','host'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v))}
+function sub(name,ref,ev,cb){if(S.subs[name])S.subs[name].ref.off(ev,S.subs[name].cb);ref.on(ev,cb);S.subs[name]={ref,cb}}
+function unsub(){Object.values(S.subs).forEach(s=>s.ref.off());S.subs={};Object.keys(S.charts).forEach(k=>{S.charts[k].destroy();delete S.charts[k]})}
+function setURL(p){const u=new URL(location.href);u.search='';Object.entries(p).forEach(([k,v])=>u.searchParams.set(k,v));history.replaceState(null,'',u)}
+function chart(id,cfg){if(S.charts[id]){S.charts[id].destroy();delete S.charts[id]}const c=$(id);if(!c)return;
+ cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1',usePointStyle:true}}}},cfg.options||{});
+ cfg.options.scales=Object.assign({x:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}}},cfg.options.scales||{});
+ S.charts[id]=new Chart(c,cfg)}
+function phaseMeta(p){return{1:['Blind Market','ph1','Rival actions hidden — you only see your own results.'],2:['Transparent Market','ph2','Full pod history unlocked. Study your rivals.'],3:['Cheap Talk & Shocks','ph3','Pod chat open. Demand shocks possible.']}[p]||['Lobby','ph2','Waiting for instructor.']}
+function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')}
+async function uniqueCode(){for(let i=0;i<10;i++){const c='OM-'+rand(3).toUpperCase();if(!(await R('rooms/'+c).once('value')).exists())return c}throw new Error('Could not generate a game code')}
+const results=()=>S.room.results||{},rounds=()=>Object.keys(results()).map(Number).sort((a,b)=>a-b);
+const members=pod=>Object.entries(S.room.players||{}).filter(([,p])=>p.pod===pod).map(([id,p])=>({id,...p}));
+const myTotal=id=>rounds().reduce((s,r)=>s+((results()[r][id]||{}).profit||0),0);
+
+/* ---------- landing / auth / routing ---------- */
+async function joinGame(){
+ const code=$('j-code').value.trim().toUpperCase(),name=$('j-name').value.trim(),roll=$('j-roll').value.trim();
+ if(code.length<4||!name||!roll)return toast('Enter game code, name and roll number','error');
+ try{const r=(await R('rooms/'+code).once('value')).val();
+  if(!r)throw Error('Game code not found.');
+  const already=(r.players||{})[S.uid];
+  if(!already){if(r.status!=='LOBBY')throw Error('This game has already started — joining is closed.');
+   await R(`rooms/${code}/players/${S.uid}`).set({name,rollNumber:roll,isBot:false,joinedAt:Date.now()})}
+  localStorage.setItem('sim_code',code);enterStudent(code)}catch(e){toast(e.message,'error')}}
+async function enterStudent(code){
+ const p=(await R(`rooms/${code}/players/${S.uid}`).once('value')).val();
+ if(!p){localStorage.removeItem('sim_code');$('j-code').value=code;view('landing');return}
+ S.code=code;S.host=false;setURL({room:code});view('student');
+ sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){toast('This game no longer exists','error');leave();return}syncRound();renderStudent()})}
+async function createGame(){
+ try{const code=await uniqueCode(),key=rand(24);
+  await R('hostKeys/'+code).set(key);await R(`hosts/${code}/${S.uid}`).set(key);
+  await R('rooms/'+code).set({status:'LOBBY',round:0,demandShock:false,createdAt:Date.now()});
+  localStorage.setItem('sim_key_'+code,key);enterHost(code,key)}catch(e){toast('Could not create game: '+e.message,'error')}}
+async function enterHost(code,key){
+ key=key||localStorage.getItem('sim_key_'+code);
+ if(!key)return toast('No teacher key on this device — open your Teacher Link','error');
+ try{await R(`hosts/${code}/${S.uid}`).set(key)}catch(e){return toast('Teacher key invalid for this game','error')}
+ if(!(await R('rooms/'+code).once('value')).exists())return toast('Game not found','error');
+ localStorage.setItem('sim_key_'+code,key);S.code=code;S.host=true;S.key=key;setURL({room:code,host:1});view('host');
+ sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){leave();return}syncRound();renderHost()})}
+function leave(){unsub();S.code=null;S.room=null;S.subRound=null;S.chatPod=null;S.chat=[];localStorage.removeItem('sim_code');setURL({});view('landing')}
+/* per-round decision subscriptions (students read only their own decision; host reads all) */
+function syncRound(){const r=S.room;if(!r||!r.round||r.round===S.subRound)return;S.subRound=r.round;S.dec=null;S.decs={};
+ S.local={price:S.local.price,capacity:S.local.capacity,sent:false};
+ if(S.host)sub('dec',R(`decisions/${S.code}/${r.round}`),'value',s=>{S.decs=s.val()||{};renderHost()});
+ else sub('dec',R(`decisions/${S.code}/${r.round}/${S.uid}`),'value',s=>{S.dec=s.val();if(S.dec)S.local={price:S.dec.price,capacity:S.dec.capacity,sent:true};else S.local.sent=false;
+  if($('lock'))paintCalc()})}
+
+/* ---------- student ---------- */
+function renderStudent(){
+ const r=S.room,me=(r.players||{})[S.uid]||{},ph=Engine.phaseOf(r.round),m=phaseMeta(ph),fin=r.status==='FINISHED';
+ $('s-head').innerHTML=`<div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30"><div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+  <div><div class="font-semibold text-sm">${esc(me.name)}</div><div class="text-xs text-slate-500">${esc(me.rollNumber)} · ${r.status==='LOBBY'?esc(S.code):'Pod #'+(me.pod||'—')}</div></div>
+  <div class="ml-auto flex gap-2 flex-wrap items-center"><span class="pill ${m[1]}">${m[0]}</span>${r.status==='LOBBY'?'':`<span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold">Round ${r.round} / ${Engine.CFG.rounds}</span><span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-300">${rs(myTotal(S.uid))}</span>`}</div></div>
+  ${r.status==='LOBBY'?'':`<div class="max-w-5xl mx-auto px-4 pb-2 text-[11px] text-slate-500">${m[2]} ${r.demandShock?'<span class="ml-2 px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-bold">DEMAND SHOCK −30%</span>':''}</div>`}</div>`;
+ if(r.status==='LOBBY'){$('s-main').innerHTML=`<div class="glass p-10 text-center"><h2 class="text-xl font-bold mb-2">You're in the lobby</h2><p class="text-sm text-slate-400">Waiting for your instructor to assign pods and start. Keep this tab open.</p><p class="mt-4 text-xs text-slate-500">${Object.keys(r.players||{}).length} player(s) joined</p></div>`;return}
+ const C=Engine.CFG;
+ $('s-main').innerHTML=`${fin?`<div class="glass p-5 border-emerald-500/40"><b class="text-emerald-300">Simulation complete</b> — final profit <b>${rs(myTotal(S.uid))}</b></div>`:''}
+ <div class="glass p-5"><div class="flex items-center mb-4"><h3 class="font-bold">Your Decision — Round ${r.round}</h3><span id="badge" class="ml-auto text-xs font-semibold"></span></div>
+  <div class="flex justify-between mb-2"><label class="text-sm font-semibold text-slate-300">Unit Price</label><div class="text-2xl font-black gt" id="pd"></div></div>
+  <input id="slider" type="range" min="${C.priceMin}" max="${C.priceMax}" value="${S.local.price}">
+  <div class="flex justify-between text-[10px] text-slate-500 mt-1 mb-5"><span>₹${C.priceMin}</span><span>Unit cost ₹${C.unitCost}</span><span>₹${C.priceMax}</span></div>
+  <div class="grid grid-cols-3 gap-2 mb-5">${[100,150,200].map(c=>`<div class="cap rounded-xl border border-slate-700 bg-slate-900/50 p-3 text-center ${S.local.capacity===c?'on':''}" data-c="${c}"><div class="text-lg font-black">${c}</div><div class="text-[10px] text-slate-400">units</div><div class="text-xs text-amber-300 font-semibold mt-1">${rs(C.caps[c])}</div><div class="text-[10px] text-slate-500">fixed cost</div></div>`).join('')}</div>
+  <div class="grid grid-cols-3 gap-2 mb-5 text-center">${[['Contribution / unit','cm','text-indigo-300'],['Break-even units','cb','text-amber-300'],['Max possible profit','cx','text-emerald-300']].map(x=>`<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3"><div class="text-[10px] uppercase text-slate-500 font-semibold">${x[0]}</div><div class="text-lg font-bold ${x[2]}" id="${x[1]}"></div></div>`).join('')}</div>
+  <button id="lock" class="bp w-full py-3.5 rounded-xl font-semibold" ${fin?'disabled':''}></button>
+  <p class="text-[11px] text-slate-500 text-center mt-2">You can update your decision until the instructor resolves the round.</p></div>
+ <div class="grid md:grid-cols-2 gap-4"><div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Your Profit &amp; Utilization</h3><div class="h-56"><canvas id="c1"></canvas></div></div>
+  <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Pod Prices ${ph===1&&!fin?'<span class="text-[10px] text-slate-500">(rivals hidden)</span>':''}</h3><div class="h-56"><canvas id="c2"></canvas></div></div></div>
+ ${fin?debriefHTML():''}
+ ${ph>=3&&!fin?`<div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Pod ${me.pod} Chat</h3><div id="chat" class="h-48 overflow-y-auto space-y-1.5 mb-2 text-sm"></div><div class="flex gap-2"><input id="ci" class="inp !py-2" maxlength="240" placeholder="Type a message…"><button id="cs" class="px-4 rounded-lg bg-emerald-600 font-semibold text-sm">Send</button></div></div>`:''}
+ <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Market Ledger</h3><div class="overflow-x-auto">${ledger(ph,me.pod,fin)}</div></div>`;
+ $('slider').oninput=e=>{S.local.price=+e.target.value;paintCalc()};
+ document.querySelectorAll('.cap').forEach(c=>c.onclick=()=>{S.local.capacity=+c.dataset.c;document.querySelectorAll('.cap').forEach(x=>x.classList.toggle('on',x===c));paintCalc()});
+ $('lock').onclick=submit;paintCalc();studentCharts(ph,me.pod,fin);
+ if(ph>=3&&!fin){attachChat(me.pod);paintChat();$('cs').onclick=sendChat;$('ci').onkeydown=e=>{if(e.key==='Enter')sendChat()}}icons()}
+function paintCalc(){const C=Engine.CFG,{price,capacity,sent}=S.local,m=price-C.unitCost,f=C.caps[capacity];
+ $('pd').textContent='₹'+price;$('slider').value=price;$('cm').textContent='₹'+m;$('cb').textContent=m>0?Math.ceil(f/m):'∞';$('cx').textContent=rs(m*capacity-f);
+ $('lock').textContent=sent?'✓ Locked in — tap to update':'Lock In Decision';$('lock').className=(sent?'bs':'bp')+' w-full py-3.5 rounded-xl font-semibold';
+ $('badge').innerHTML=sent?'<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">✓ Submitted</span>':'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">⚠ Not submitted</span>'}
+async function submit(){if(S.room.status!=='ACTIVE')return;
+ try{await R(`decisions/${S.code}/${S.room.round}/${S.uid}`).set({price:S.local.price,capacity:S.local.capacity,submittedAt:Date.now()});toast('Decision locked in','success')}catch(e){toast('Failed to submit: '+e.message,'error')}}
+function ledger(ph,pod,fin){const rr=rounds();if(!rr.length)return'<div class="text-center text-sm text-slate-500 py-6">No results yet.</div>';
+ const open=ph>=2||fin,list=open?members(pod):[{id:S.uid,...S.room.players[S.uid]}];
+ const th=h=>`<th class="py-2 px-2 text-right font-semibold">${h}</th>`;
+ let h=`<table class="w-full text-xs sm:text-sm"><thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-2 px-2 text-left">Round</th>${open?'<th class="py-2 px-2 text-left">Firm</th>':''}${['Price','Cap','Demand','Sales','Profit'].map(th).join('')}</tr></thead><tbody>`;
+ rr.forEach(r=>list.forEach(m=>{const x=results()[r][m.id];if(!x)return;const me=m.id===S.uid;
+  h+=`<tr class="border-b border-slate-800/50 ${me?'bg-indigo-500/10':''}"><td class="px-2 py-1.5 text-slate-400">R${r}</td>${open?`<td class="px-2 py-1.5 ${me?'text-emerald-300':''}">${esc(m.name)}${me?' (you)':''}${m.isBot?' <span class="text-[9px] text-slate-500">BOT</span>':''}</td>`:''}<td class="px-2 text-right">₹${x.price}</td><td class="px-2 text-right">${x.capacity}</td><td class="px-2 text-right">${x.demand}</td><td class="px-2 text-right">${x.sales}</td><td class="px-2 text-right font-semibold ${x.profit>=0?'text-emerald-300':'text-red-300'}">${rs(x.profit)}</td></tr>`}));
+ return h+'</tbody></table>'+(open?'':'<p class="text-[11px] text-slate-500 mt-2">Rival data is hidden until Phase 2.</p>')}
+function studentCharts(ph,pod,fin){const rr=rounds(),L=rr.map(r=>'R'+r),mine=rr.map(r=>results()[r][S.uid]||{});
+ chart('c1',{type:'bar',data:{labels:L,datasets:[{label:'Profit (₹)',data:mine.map(x=>x.profit),backgroundColor:'rgba(99,102,241,.7)',borderRadius:6},{label:'Utilization %',type:'line',data:mine.map(x=>x.capacity?Math.round(100*x.sales/x.capacity):0),borderColor:'#34d399',yAxisID:'y1',tension:.35}]},options:{scales:{y1:{position:'right',min:0,max:100,ticks:{color:'#64748b'},grid:{display:false}}}}});
+ const open=ph>=2||fin,ds=(open?members(pod):[{id:S.uid,name:'You'}]).map((m,i)=>({label:m.name+(m.id===S.uid?' (you)':'')+(m.isBot?' [BOT]':''),data:rr.map(r=>(results()[r][m.id]||{}).price??null),borderColor:m.id===S.uid?'#34d399':COL[i%6],borderWidth:m.id===S.uid?3:2,tension:.3,spanGaps:true}));
+ if(fin)ds.push(...benchLines(rr));chart('c2',{type:'line',data:{labels:L,datasets:ds}})}
+function attachChat(pod){if(!pod||S.chatPod===pod)return;S.chatPod=pod;S.chat=[];
+ sub('chat',R(`chat/${S.code}/${pod}`).limitToLast(100),'child_added',s=>{S.chat.push(s.val());paintChat()})}
+function paintChat(){const b=$('chat');if(!b)return;b.innerHTML=S.chat.map(m=>{const me=m.playerId===S.uid;return`<div class="flex flex-col ${me?'items-end':'items-start'}"><div class="text-[10px] text-slate-400 px-1">${esc(m.name)}</div><div class="px-3 py-1.5 rounded-lg max-w-[80%] ${me?'bg-emerald-600/80':'bg-slate-800'}">${esc(m.text)}</div></div>`}).join('');b.scrollTop=b.scrollHeight}
+async function sendChat(){const t=$('ci').value.trim();if(!t)return;$('ci').value='';const me=S.room.players[S.uid];
+ try{await R(`chat/${S.code}/${me.pod}`).push({playerId:S.uid,name:me.name,text:t,ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){toast('Message failed','error')}}
+
+/* ---------- debrief (benchmarks) ---------- */
+let BENCH=null;const getBench=()=>BENCH||(BENCH=Engine.bench(false));
+function benchLines(rr){const b=getBench();return[
+ {label:`Joint-profit price ₹${b.joint.p}`,data:rr.map(()=>b.joint.p),borderColor:'#f43f5e',borderDash:[6,4],pointRadius:0},
+ {label:`Break-even price ₹${b.breakeven}`,data:rr.map(()=>b.breakeven),borderColor:'#94a3b8',borderDash:[6,4],pointRadius:0}]}
+function debriefHTML(){const b=getBench();return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — what the model predicts</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5">
+ <li><b>Cooperative benchmark:</b> if all four firms priced at ₹${b.joint.p} with ${b.joint.c} units, each earns about ${rs(b.joint.pi)} per round. The dashed red line on the price chart is that price.</li>
+ <li><b>Price-war floor:</b> below about ₹${b.breakeven} a 150-unit firm loses money (dashed grey line).</li>
+ <li><b>${b.nash.length?'Pure-strategy Nash profile(s): '+b.nash.map(n=>'₹'+n.p+'/'+n.c+' units').join(', '):'No pure-strategy Nash equilibrium exists'}.</b> ${b.nash.length?'':'Whatever the rivals do, some firm gains by deviating: undercut when prices are high, price high and absorb spillover when rivals are capacity-constrained. Expect prices to cycle rather than settle — did your pod?'}</li>
+ <li>Questions: Did anyone defect in the last rounds (known end date)? Did the chat in rounds 7–8 help or hurt? How did capacity choice act as a commitment?</li></ul></div>`}
+
+/* ---------- host ---------- */
+function renderHost(){const r=S.room;if(!r)return;const P=r.players||{},humans=Object.values(P).filter(p=>!p.isBot),ph=Engine.phaseOf(r.round);
+ const assigned=Object.entries(P).filter(([,p])=>!p.isBot&&p.pod),sent=assigned.filter(([id])=>S.decs[id]).length;
+ const base=location.origin+location.pathname+'?room='+S.code;
+ $('h-head').innerHTML=`<div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30"><div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap"><div><div class="text-xs text-slate-500 uppercase font-semibold">Instructor Console</div><div class="font-mono font-black text-lg tracking-widest">${esc(S.code)}</div></div>
+ <div class="ml-auto flex gap-2 items-center flex-wrap"><span class="pill ${ph===1?'ph1':ph===2?'ph2':'ph3'}">${r.status==='LOBBY'?'Lobby':r.status==='FINISHED'?'Finished':'Round '+r.round+' / '+Engine.CFG.rounds}</span>
+ <button id="cp-s" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">Student Link</button><button id="cp-t" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">Teacher Link</button><button id="lv" class="px-3 py-1.5 rounded-lg bg-red-600/20 border border-red-600/40 text-red-300 text-xs font-semibold">Leave</button></div></div></div>`;
+ const act=r.status==='ACTIVE',hasRes=rounds().length>0;
+ $('h-main').innerHTML=`<div class="glass p-4 flex flex-wrap items-center gap-2.5">
+  <button id="st" class="bp px-4 py-2.5 rounded-lg font-semibold text-sm" ${r.status==='LOBBY'&&humans.length>=2?'':'disabled'}>Assign Pods &amp; Start</button>
+  <button id="rs" class="bs px-4 py-2.5 rounded-lg font-semibold text-sm" ${act?'':'disabled'}>Resolve Round ${r.round||0}${act?` <span class="ml-1 px-2 rounded-full bg-black/20 text-[11px]">${sent}/${assigned.length}</span>`:''}</button>
+  <button id="un" class="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm font-semibold" ${hasRes?'':'disabled'}>Undo last round</button>
+  <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800"><span class="text-xs font-semibold">Demand Shock (−30%)</span><label class="tg"><input type="checkbox" id="sk" ${r.demandShock?'checked':''}><span></span></label></div>
+  <button id="ex" class="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm font-semibold" ${hasRes?'':'disabled'}>Export CSV</button>
+  <span class="ml-auto text-xs text-slate-400"><b class="text-white">${humans.length}</b> joined</span></div>
+ <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">${r.status==='LOBBY'?'Live Lobby Roster':'Pod Assignments'}</h3>${roster()}</div>
+ <div class="grid md:grid-cols-2 gap-4"><div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Class Trends</h3><div class="h-64"><canvas id="h1"></canvas></div></div>
+  <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Top 10 Leaderboard</h3><div class="h-64"><canvas id="h2"></canvas></div></div></div>
+ ${r.status==='FINISHED'?debriefHTML()+'<div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Average price vs benchmarks</h3><div class="h-64"><canvas id="h3"></canvas></div></div>':''}`;
+ $('cp-s').onclick=()=>navigator.clipboard.writeText(base).then(()=>toast('Student link copied','success'));
+ $('cp-t').onclick=()=>navigator.clipboard.writeText(base+'&host=1&key='+S.key).then(()=>toast('Teacher link copied — keep it private','success'));
+ $('lv').onclick=leave;$('st').onclick=startGame;$('rs').onclick=resolveRound;$('un').onclick=undoRound;$('ex').onclick=exportCSV;
+ $('sk').onchange=e=>R(`rooms/${S.code}/demandShock`).set(e.target.checked).then(()=>toast(e.target.checked?'Demand shock ON':'Demand shock OFF','warn')).catch(x=>toast(x.message,'error'));
+ document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))R(`rooms/${S.code}/players/${b.dataset.kick}`).remove()});
+ hostCharts();icons()}
+function roster(){const r=S.room,list=Object.entries(r.players||{}).map(([id,p])=>({id,...p}));
+ if(!list.length)return'<div class="text-sm text-slate-500 py-4 text-center">No students yet. Share the Student Link.</div>';
+ if(r.status==='LOBBY')return`<div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2">${list.filter(p=>!p.isBot).map(p=>`<div class="rounded-lg bg-slate-900/60 border border-slate-800 px-3 py-2 flex justify-between"><div><div class="font-semibold text-sm">${esc(p.name)}</div><div class="text-[11px] text-slate-500 font-mono">${esc(p.rollNumber)}</div></div><button data-kick="${p.id}" class="text-slate-500 hover:text-red-400 text-xs">✕</button></div>`).join('')}</div>`;
+ const pods={};list.forEach(p=>{if(p.pod)(pods[p.pod]=pods[p.pod]||[]).push(p)});
+ return`<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${Object.keys(pods).sort((a,b)=>a-b).map(k=>`<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3"><div class="text-xs uppercase font-bold text-indigo-300 mb-2">Pod ${k}</div>${pods[k].map(m=>`<div class="text-sm flex justify-between"><span class="truncate ${S.decs[m.id]?'text-emerald-300':''}">${S.decs[m.id]?'✓ ':''}${esc(m.name)}</span><span class="text-[10px] text-slate-500">${m.isBot?'BOT':esc(m.rollNumber)}</span></div>`).join('')}</div>`).join('')}</div>`}
+function hostCharts(){const rr=rounds(),L=rr.map(r=>'R'+r),all=r=>Object.values(results()[r]||{}),avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0;
+ const ap=rr.map(r=>+avg(all(r),x=>x.price).toFixed(1));
+ chart('h1',{type:'line',data:{labels:L,datasets:[{label:'Avg Price (₹)',data:ap,borderColor:'#6366f1',tension:.35},{label:'Avg Utilization %',data:rr.map(r=>Math.round(avg(all(r),x=>x.capacity?100*x.sales/x.capacity:0))),borderColor:'#34d399',yAxisID:'y1',tension:.35}]},options:{scales:{y1:{position:'right',min:0,max:100,ticks:{color:'#64748b'},grid:{display:false}}}}});
+ const tot=Object.entries(S.room.players||{}).map(([id,p])=>({n:p.name+(p.isBot?' [BOT]':''),v:myTotal(id),b:p.isBot})).sort((a,b)=>b.v-a.v).slice(0,10);
+ chart('h2',{type:'bar',data:{labels:tot.map(t=>t.n.slice(0,14)),datasets:[{label:'Cumulative Profit (₹)',data:tot.map(t=>t.v),backgroundColor:tot.map(t=>t.b?'rgba(100,116,139,.6)':'rgba(52,211,153,.7)'),borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+ if(S.room.status==='FINISHED')chart('h3',{type:'line',data:{labels:L,datasets:[{label:'Average price (all pods)',data:ap,borderColor:'#6366f1',borderWidth:3,tension:.3},...benchLines(rr)]}})}
+async function startGame(){const P=S.room.players||{},hs=Object.keys(P).filter(id=>!P[id].isBot);if(hs.length<2)return;
+ const sh=hs.sort(()=>Math.random()-.5),u={},ap={};let pod=1,bi=0;
+ for(let i=0;i<sh.length;i+=Engine.CFG.podSize){const g=sh.slice(i,i+Engine.CFG.podSize);g.forEach(id=>{u[`players/${id}/pod`]=pod;ap[id]=0});
+  for(let b=g.length;b<Engine.CFG.podSize;b++){const id=`bot_${pod}_${b}`;u[`players/${id}`]={name:'AI_Firm_'+(++bi),rollNumber:'—',isBot:true,pod,joinedAt:Date.now()};ap[id]=0}pod++}
+ Object.keys(ap).forEach(id=>{let x=0;for(const c of S.code+id)x=(x*31+c.charCodeAt(0))%1000;ap[id]=+(0.85+x/1000*0.3).toFixed(3)}); // fixed brand appeal 0.85–1.15 per firm
+ u.status='ACTIVE';u.round=1;u.demandShock=false;u.appeals=ap;
+ try{await R('rooms/'+S.code).update(u);toast(`Game started · ${pod-1} pods`,'success')}catch(e){toast('Failed: '+e.message,'error')}}
+async function resolveRound(){if(S.busy||S.room.status!=='ACTIVE')return;const r=S.room,rd=r.round;
+ const decs=(await R(`decisions/${S.code}/${rd}`).once('value')).val()||{};
+ const miss=Object.values(r.players||{}).filter(p=>!p.isBot&&p.pod&&!decs[Object.keys(r.players).find(k=>r.players[k]===p)]).map(p=>p.name);
+ if(miss.length&&!confirm(`${miss.length} student(s) haven't locked in (${miss.slice(0,5).join(', ')}). Their last decision will be reused. Resolve anyway?`))return;
+ S.busy=true;try{const{results:res,backfill}=Engine.resolve(r,decs),u={};
+  Object.keys(backfill).forEach(id=>u[`decisions/${S.code}/${rd}/${id}`]=backfill[id]);
+  u[`rooms/${S.code}/results/${rd}`]=res;
+  if(rd>=Engine.CFG.rounds)u[`rooms/${S.code}/status`]='FINISHED';else u[`rooms/${S.code}/round`]=rd+1;
+  await db.ref().update(u);toast(rd>=Engine.CFG.rounds?'Final round resolved':`Round ${rd} resolved`,'success')}catch(e){toast('Failed: '+e.message,'error')}S.busy=false}
+async function undoRound(){const last=Math.max(...rounds());if(!confirm(`Undo Round ${last}? Its results are deleted and the round reopens.`))return;
+ const decs=(await R(`decisions/${S.code}/${last}`).once('value')).val()||{},u={};
+ Object.keys(decs).forEach(id=>{if(decs[id].auto)u[`decisions/${S.code}/${last}/${id}`]=null});
+ if(S.room.round>last)u[`decisions/${S.code}/${S.room.round}`]=null;
+ u[`rooms/${S.code}/results/${last}`]=null;u[`rooms/${S.code}/round`]=last;u[`rooms/${S.code}/status`]='ACTIVE';
+ try{await db.ref().update(u);toast(`Round ${last} reopened`,'success')}catch(e){toast(e.message,'error')}}
+function exportCSV(){const P=S.room.players||{},q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Round','Pod','Type','Name','Roll','Price','Capacity','Demand','Sales','Share','Profit']];
+ rounds().forEach(r=>Object.entries(results()[r]).sort((a,b)=>a[1].pod-b[1].pod||a[0].localeCompare(b[0])).forEach(([id,x])=>{const p=P[id]||{};rows.push([r,x.pod,p.isBot?'BOT':'HUMAN',p.name,p.rollNumber,x.price,x.capacity,x.demand,x.sales,x.share,x.profit])}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`oligopoly_${S.code}.csv`;a.click()}
+
+/* ---------- boot ---------- */
+async function boot(){
+ ['j-code','r-code'].forEach(id=>$(id).oninput=e=>e.target.value=e.target.value.toUpperCase());
+ $('j-btn').onclick=joinGame;$('c-btn').onclick=createGame;$('r-btn').onclick=()=>{const c=$('r-code').value.trim().toUpperCase();c?enterHost(c):toast('Enter a game code','error')};
+ try{await auth.signInAnonymously();S.uid=auth.currentUser.uid}catch(e){document.body.innerHTML='<div class="p-10 max-w-lg mx-auto text-center"><h2 class="text-xl font-bold mb-2">Sign-in unavailable</h2><p class="text-sm text-slate-400">Enable <b>Anonymous</b> sign-in in Firebase Console → Authentication → Sign-in method.</p></div>';return}
+ const q=new URLSearchParams(location.search),room=(q.get('room')||'').toUpperCase();
+ if(room&&q.get('host')==='1')return enterHost(room,q.get('key'));
+ const code=room||localStorage.getItem('sim_code');
+ if(code){$('j-code').value=code;$('r-code').value=code;if(await R(`rooms/${code}/players/${S.uid}`).once('value').then(s=>s.exists()).catch(()=>false))return enterStudent(code)}
+ view('landing');icons()}
+boot();
+</script></body></html>
