@@ -40,3 +40,1111 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <section id="v-landing" class="min-h-screen relative overflow-hidden">
  <div class="absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/20 blur-3xl pointer-events-none"></div>
  <div class="absolute top-60 -right-40 w-[30rem] h-[30rem] rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+ <div class="relative border-y border-slate-800 bg-slate-950/60 overflow-hidden"><div class="tick flex gap-10 py-2 text-[11px] font-mono whitespace-nowrap w-max">
+  <span class="text-emerald-400">PRICE ₹46 ▲</span><span class="text-red-400">CAPACITY 200 · ₹1,900</span><span class="text-amber-300">NEWSVENDOR 240 UNITS</span><span class="text-emerald-400">CONTRACT: REVENUE-SHARE 35%</span><span class="text-red-400">BID ₹88 ▼</span><span class="text-amber-300">SHOCK −30%</span><span class="text-slate-400">10 SIMULATIONS · PICK ONE</span>
+  <span class="text-emerald-400">PRICE ₹46 ▲</span><span class="text-red-400">CAPACITY 200 · ₹1,900</span><span class="text-amber-300">NEWSVENDOR 240 UNITS</span><span class="text-emerald-400">CONTRACT: REVENUE-SHARE 35%</span><span class="text-red-400">BID ₹88 ▼</span><span class="text-amber-300">SHOCK −30%</span><span class="text-slate-400">10 SIMULATIONS · PICK ONE</span></div></div>
+
+ <div class="relative max-w-7xl mx-auto px-5 pt-10 pb-4">
+  <div class="pill ph3 mb-4">Live multiplayer · Ops · Supply Chain · Production · Decision Science</div>
+  <h1 id="hero-title" class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05]">Ten business simulations.<br><span class="gt">One classroom.</span></h1>
+  <p id="hero-blurb" class="mt-4 text-slate-300 text-base sm:text-lg max-w-2xl">Pick a simulation below, create a room, share the code. Students join on any device, play in pods against each other and AI firms, and learn by doing.</p>
+ </div>
+
+ <div class="relative max-w-7xl mx-auto px-5 py-4">
+  <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+   <h2 class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Choose a simulation</h2>
+   <div id="domain-filters" class="flex gap-1.5 flex-wrap"></div>
+  </div>
+  <div id="sim-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></div>
+  <div id="sim-preview" class="glass p-4 mt-4 flex flex-wrap items-center justify-between gap-4"></div>
+ </div>
+
+ <div class="relative max-w-5xl mx-auto px-5 py-6 grid md:grid-cols-2 gap-5">
+  <div class="glass p-7 space-y-4 ring-1 ring-emerald-500/30"><div><h2 class="text-lg font-bold">Join a Session</h2><p class="text-xs text-slate-400" id="join-sub">Enter the code your instructor shares</p></div>
+   <input id="j-code" class="inp font-mono font-bold tracking-widest uppercase" placeholder="OM-492" maxlength="6">
+   <div class="grid grid-cols-2 gap-3"><input id="j-name" class="inp" placeholder="Name" maxlength="40"><input id="j-roll" class="inp" placeholder="Roll No." maxlength="20"></div>
+   <button id="j-btn" class="bs w-full py-3 rounded-xl font-semibold">Join Game →</button></div>
+  <div class="glass p-7 space-y-4"><div><h2 class="text-lg font-bold">Host a Session</h2><p class="text-xs text-slate-400" id="host-sub">Create a game or reopen one</p></div>
+   <button id="c-btn" class="bp w-full py-3 rounded-xl font-semibold">Create New Game</button>
+   <div class="flex gap-2"><input id="r-code" class="inp font-mono font-bold tracking-widest uppercase" placeholder="OM-492" maxlength="6"><button id="r-btn" class="px-5 rounded-xl bg-slate-800 border border-slate-700 font-semibold text-sm hover:bg-slate-700">Open</button></div>
+   <p class="text-xs text-slate-500">Use the Teacher Link (or the game code) to reopen the instructor console from any device.</p></div>
+ </div>
+ <footer class="relative text-center text-xs text-slate-600 pb-6">Operations Management · Game Theory · Live Multiplayer</footer>
+</section>
+
+<section id="v-student" class="hidden min-h-screen pb-10"><div id="s-head"></div><main id="s-main" class="max-w-5xl mx-auto px-4 py-6 space-y-5"></main></section>
+<section id="v-host" class="hidden min-h-screen pb-10"><div id="h-head"></div><main id="h-main" class="max-w-7xl mx-auto px-4 py-6 space-y-5"></main></section>
+<div id="toasts" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 items-end"></div>
+
+<script>
+/* ============================================================
+   BLOCK A — shared math & utility helpers
+   ============================================================ */
+const rng=s=>{s=String(s);let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>n==null||isNaN(n)?'—':(Number(n)<0?'-₹'+Math.abs(Math.round(Number(n))).toLocaleString('en-IN'):'₹'+Math.round(Number(n)).toLocaleString('en-IN'));
+const norm=(rand=Math.random)=>{let u=0,v=0;while(u<=1e-12)u=rand();while(v<=1e-12)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const numOr=(v,d)=>{if(v===null||v===undefined||v==='')return d;const n=+v;return Number.isFinite(n)?n:d};
+
+/* Acklam inverse standard normal CDF for exact critical fractiles */
+function normInv(p){
+  if(p<=0)return-4;if(p>=1)return 4;
+  const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pLow=0.02425,pHigh=1-pLow;let q,r;
+  if(p<pLow){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p<=pHigh){q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+  q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+
+/* build schema defaults so UI and local state never drift */
+function schemaDefaults(schema){
+  const out={};
+  schema.forEach(f=>{
+    if(f.default!==undefined){out[f.key]=typeof f.default==='object'?{...f.default}:f.default;return}
+    if(f.type==='slider'||f.type==='number')out[f.key]=Math.round(((f.min??0)+(f.max??100))/2);
+    else if(f.type==='choice')out[f.key]=f.options[0]?.value;
+    else if(f.type==='allocation'){
+      const buckets=f.buckets.map(b=>b.key);out[f.key]={};
+      let rem=f.total;const base=Math.floor(rem/buckets.length);
+      buckets.forEach((k,i)=>{out[f.key][k]=i===buckets.length-1?rem:base;rem-=base});
+    }
+  });
+  return out;
+}
+
+/* generic sensible bot: mid-range inputs within schema */
+function genericBot(schema,seed){
+  const r=rng(seed);const out={};
+  schema.forEach(f=>{
+    if(f.type==='slider')out[f.key]=Math.round((f.min+(f.max-f.min)*(0.35+0.3*r()))/(f.step||1))*(f.step||1);
+    else if(f.type==='number')out[f.key]=Math.round((f.min??0)+((f.max??100)-(f.min??0))*(0.35+0.3*r()));
+    else if(f.type==='choice')out[f.key]=f.options[Math.floor(r()*f.options.length)].value;
+    else if(f.type==='allocation'){
+      const buckets=f.buckets.map(b=>b.key);out[f.key]={};let rem=f.total;
+      buckets.forEach((k,i)=>{const v=i===buckets.length-1?rem:clamp(Math.round(rem*(0.2+0.6*r())/10)*10,0,rem);out[f.key][k]=v;rem-=v});
+    }
+  });
+  return out;
+}
+
+/* ============================================================
+   BLOCK B — SIMS registry (10 simulations)
+   ============================================================ */
+const SIMS={};
+
+/* ---------- #1 OLIGOPOLY ---------- */
+SIMS.oligopoly=(()=>{
+  const CFG={priceMin:10,priceMax:50,unitCost:8,market:600,walk:45,beta:0.12,shock:0.7,rounds:8,podSize:4,botFloor:22,caps:{100:800,150:1300,200:1900},supportsShock:true,supportsChatInPhase3:true};
+  const fixedCost=c=>CFG.caps[c]||1300;
+  const profit=(p,cap,sales)=>Math.round((p-CFG.unitCost)*sales-fixedCost(cap));
+  const phaseOf=r=>!r||r<1?0:r<=Math.round(CFG.rounds*3/8)?1:r<=Math.round(CFG.rounds*6/8)?2:3;
+  function allocate(firms,shock){
+    const b=CFG.beta,U0=Math.exp(-b*CFG.walk),u=f=>Math.exp(-b*f.price)*(f.appeal||1);
+    let pool=CFG.market*(shock?CFG.shock:1);const m0=pool;const s=[...firms].sort((a,c)=>a.price-c.price),out={};
+    for(let i=0,j;i<s.length;i=j){j=i;while(j<s.length&&s[j].price===s[i].price)j++;
+      const den=U0+s.slice(i).reduce((t,f)=>t+u(f),0);let sold=0;
+      s.slice(i,j).forEach(f=>{const share=u(f)/den,d=share*pool,q=Math.min(d,f.cap);sold+=q;
+        out[f.id]={share:+(q/m0).toFixed(4),demand:Math.round(d),sales:Math.round(q)}});pool-=sold}
+    return out}
+  function bot(id,prev,rivalPrices,round){
+    const r=rng(id+'|'+round);let price=30,cap=150;
+    if(prev){const mr=rivalPrices.length?Math.min(...rivalPrices):30,ut=prev.sales/prev.capacity;
+      cap=ut>.9?200:ut<.55?100:150;
+      if(prev.profit<0)price=Math.max(CFG.botFloor,mr-2);
+      else if(prev.price>mr+2)price=Math.max(CFG.botFloor,mr-1);
+      else{price=Math.max(CFG.botFloor,Math.min(prev.price,34));if(r()<.12)price=r()<.5?26:34}}
+    return{price,capacity:cap}}
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,prevAll=(room.results||{})[R-1]||{},pods={},results={},backfill={};
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{const firms=[];
+      pods[pod].forEach(id=>{let d=decisions[id];let inp=d&&d.inputs?d.inputs:d;
+        if(!inp){const pr=prevAll[id];
+          inp=P[id].isBot?bot(id,pr,pods[pod].filter(x=>x!==id&&prevAll[x]).map(x=>prevAll[x].price),R)
+            :pr?{price:pr.price,capacity:pr.capacity}:{price:30,capacity:150};
+          backfill[id]={inputs:inp,auto:true}}
+        const price=clamp(Math.round(numOr(inp.price,30)),CFG.priceMin,CFG.priceMax);
+        const cap=CFG.caps[+inp.capacity]?+inp.capacity:150;
+        firms.push({id,price,cap,appeal:(room.appeals||{})[id]||1})});
+      const a=allocate(firms,room.demandShock);
+      firms.forEach(f=>{const x=a[f.id];results[f.id]={pod:+pod,price:f.price,capacity:f.cap,share:x.share,demand:x.demand,sales:x.sales,profit:profit(f.price,f.cap,x.sales)}})});
+    return{results,backfill}}
+  function bench(){
+    const own=(a,b)=>{const x=allocate([{id:0,price:a.p,cap:a.c,appeal:1},...[1,2,3].map(i=>({id:i,price:b.p,cap:b.c,appeal:1}))],false)[0];return profit(a.p,a.c,x.sales)};
+    const nash=[];let joint={pi:-1e9};
+    for(let p=CFG.priceMin;p<=CFG.priceMax;p++)for(const c of [100,150,200]){const pi=own({p,c},{p,c});
+      if(pi>joint.pi)joint={p,c,pi};
+      let ok=true;for(let q=CFG.priceMin;q<=CFG.priceMax&&ok;q++)for(const d of [100,150,200])if(own({p:q,c:d},{p,c})>pi+1){ok=false;break}
+      if(ok)nash.push({p,c,pi})}
+    let be=null;for(let p=CFG.priceMin;p<=CFG.priceMax&&be===null;p++)if(own({p,c:150},{p,c:150})>=0)be=p;
+    return{nash,joint,breakeven:be}}
+  return{id:'oligopoly',title:'Capacity & Pricing Oligopoly',domain:'ops',accent:'indigo',icon:'scale',
+    tagline:'Cooperate on price — or break the market.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['4 firms compete per pod; unit variable cost is ₹8.','Market pool is 600 units (420 during −30% demand shock).','Lower-priced firms capture share first via logit demand; excess demand spills upward.','Phase 1 (R1–3) hides rivals; Phase 2 (R4–6) unlocks history; Phase 3 (R7–8) unlocks Pod Chat.'],
+    decisionSchema:[
+      {key:'price',type:'slider',label:'Unit Price',min:10,max:50,step:1,unit:'₹',default:30},
+      {key:'capacity',type:'choice',label:'Capacity',default:150,options:[{value:100,label:'100 units',sub:'₹800 fixed'},{value:150,label:'150 units',sub:'₹1,300 fixed'},{value:200,label:'200 units',sub:'₹1,900 fixed'}]}],
+    resultColumns:[{key:'price',label:'Price',fmt:v=>'₹'+v},{key:'capacity',label:'Cap'},{key:'demand',label:'Demand'},{key:'sales',label:'Sales'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i){const p=numOr(i.price,30),c=numOr(i.capacity,150),m=p-8,f=fixedCost(c);return[{label:'Contribution / unit',value:'₹'+m,color:'indigo'},{label:'Break-even units',value:m>0?Math.ceil(f/m):'∞',color:'amber'},{label:'Max possible profit',value:rs(m*c-f),color:'emerald'}]},
+    engine:{phaseOf,resolve,bench,bot:(id,prev,ctx)=>bot(id,prev,ctx.rivalPrices||[],ctx.round||1),
+      debrief(room,b){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — what the model predicts</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li><b>Cooperative benchmark:</b> ₹${b.joint.p} × ${b.joint.c} units → ~${rs(b.joint.pi)}/round each.</li><li><b>Price-war floor:</b> below ₹${b.breakeven} a 150-unit firm loses money.</li><li><b>${b.nash.length?'Nash profile(s): '+b.nash.map(n=>'₹'+n.p+'/'+n.c).join(', '):'No pure-strategy Nash'}</b></li></ul></div>`}},
+    copy:{landing:{headline:'Cooperate on price.<br><span class="gt">Or break the market.</span>',blurb:'Four rival firms set price and capacity. Hold prices high and everyone profits; undercut and you steal the market — until rivals do the same.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Rival decisions are hidden.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–6: Full pod history unlocked.'},{label:'Phase 3 · Cheap Talk',pill:'ph3',blurb:'Rounds 7–8: Pod chat & demand shocks active.'}]}};
+})();
+
+/* ---------- #2 NEWSVENDOR ---------- */
+SIMS.newsvendor=(()=>{
+  const CFG={unitCost:20,price:50,salvage:5,mean:200,sd:60,rounds:8,podSize:4,supportsShock:true,shock:0.7};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function profit(q,d){const sold=Math.min(q,d);return Math.round(CFG.price*sold+CFG.salvage*(q-sold)-CFG.unitCost*q)}
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const r=rng(code+':nv:'+R+':'+pod);
+      const mean=CFG.mean*(room.demandShock?CFG.shock:1);
+      const d=Math.max(0,Math.round(mean+norm(r)*CFG.sd));
+      pods[pod].forEach(id=>{let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=P[id].isBot?bot(id,R):{qty:CFG.mean};backfill[id]={inputs:inp,auto:true}}
+        const q=clamp(Math.round(numOr(inp.qty,CFG.mean)),0,1000);
+        results[id]={pod:+pod,order:q,demand:d,sold:Math.min(q,d),leftover:Math.max(0,q-d),stockout:Math.max(0,d-q),profit:profit(q,d)}})});
+    return{results,backfill}}
+  function bot(id,round){const r=rng(id+'|nv|'+round);const cr=(CFG.price-CFG.unitCost)/(CFG.price-CFG.salvage);const opt=CFG.mean+CFG.sd*normInv(cr);return{qty:clamp(Math.round((opt+(r()-0.5)*70)/10)*10,80,380)}}
+  function bench(){const cu=CFG.price-CFG.unitCost,co=CFG.unitCost-CFG.salvage,cr=cu/(cu+co);
+    const q=Math.round(CFG.mean+CFG.sd*normInv(cr));return{criticalRatio:+(cr*100).toFixed(1),optimalQty:q,cu,co}}
+  return{id:'newsvendor',title:'Newsvendor Inventory',domain:'ops',accent:'indigo',icon:'package',
+    tagline:'Order once. Meet uncertain demand. Balance leftovers vs stockouts.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Purchase cost ₹20/unit, selling price ₹50/unit, salvage value ₹5/unit.','Demand ~ Normal(200, 60) each round (mean drops 30% during shock).','Underage cost Cu = ₹30; Overage cost Co = ₹15 → Critical Ratio = 66.7%.'],
+    decisionSchema:[{key:'qty',type:'number',label:'Order Quantity (units)',min:0,max:500,step:10,unit:'units',default:220}],
+    resultColumns:[{key:'order',label:'Order'},{key:'demand',label:'Demand'},{key:'sold',label:'Sold'},{key:'leftover',label:'Left'},{key:'stockout',label:'Miss'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i){const cu=CFG.price-CFG.unitCost,co=CFG.unitCost-CFG.salvage,cr=cu/(cu+co);return[{label:'Understock cost (Cu)',value:'₹'+cu,color:'rose'},{label:'Overstock cost (Co)',value:'₹'+co,color:'amber'},{label:'Critical ratio',value:(cr*100).toFixed(1)+'%',color:'emerald'}]},
+    engine:{phaseOf,resolve,bench,bot:(id,p,ctx)=>bot(id,ctx.round||1),
+      debrief(room,b){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>Critical ratio = Cu/(Cu+Co) = ${b.cu}/(${b.cu}+${b.co}) = <b>${b.criticalRatio}%</b>.</li><li>Exact optimal order Q* = μ + z(${b.criticalRatio}%)·σ = <b>${b.optimalQty} units</b>.</li><li>Because Cu &gt; Co, ordering above the mean (pull-to-center bias beware!) maximizes expected profit.</li></ul></div>`}},
+    copy:{landing:{headline:'Order once.<br><span class="gt">Meet uncertain demand.</span>',blurb:'Set an order quantity before demand is revealed. Leftovers salvage cheap at ₹5; stockouts lose ₹30 margin.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Learn the demand distribution on your own.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare your order strategy against your pod.'}]}};
+})();
+
+/* ---------- #3 BEER GAME (4-Tier Supply Chain with Lead Times & Backlogs) ---------- */
+SIMS.beergame=(()=>{
+  const CFG={rounds:8,podSize:4,unitCost:2,price:4,holding:0.5,backlog:1,leadTime:2,demandMean:8,demandSd:2,supportsShock:true,shock:1.5};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  const TIERS=['Retailer','Wholesaler','Distributor','Factory'];
+  function podMembersSorted(P,pod){return Object.keys(P).filter(id=>P[id].pod===+pod).sort((a,b)=>(P[a].joinedAt||0)-(P[b].joinedAt||0)||a.localeCompare(b))}
+  function initPodState(){return{inv:[12,12,12,12],backlog:[0,0,0,0],shipPipe:[[8,8],[8,8],[8,8],[8,8]],lastDemand:[8,8,8,8],lastOrder:[8,8,8,8]}}
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    const prevState=(room.state||{})[R-1]||{};
+    const newState={};
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const members=podMembersSorted(P,pod);
+      const r=rng(code+':bg:'+R+':'+pod);
+      const mean=CFG.demandMean*(room.demandShock?CFG.shock:1);
+      const custDemand=Math.max(0,Math.round(mean+norm(r)*CFG.demandSd));
+      const st=JSON.parse(JSON.stringify(prevState[pod]||initPodState()));
+      const orders=members.map((id,i)=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){
+          inp=P[id].isBot?bot(id,R,{inv:st.inv[i],backlog:st.backlog[i],demandIn:st.lastDemand[i]}):{order:st.lastDemand[i]||CFG.demandMean};
+          backfill[id]={inputs:inp,auto:true};
+        }
+        return clamp(Math.round(numOr(inp.order,CFG.demandMean)),0,100);
+      });
+      const nextSt={inv:[],backlog:[],shipPipe:[[],[],[],[]],lastDemand:[],lastOrder:orders};
+      // Process tiers from Retailer (0) to Factory (3)
+      for(let i=0;i<members.length;i++){
+        const pipe=st.shipPipe[i]||[8,8];
+        const arriving=pipe[0]||0;
+        const avail=(st.inv[i]||0)+arriving;
+        const demandIn=i===0?custDemand:(orders[i-1]??CFG.demandMean);
+        const totalOwed=demandIn+(st.backlog[i]||0);
+        const shipped=Math.min(avail,totalOwed);
+        const newInv=avail-shipped;
+        const newBacklog=totalOwed-shipped;
+        nextSt.inv[i]=newInv;
+        nextSt.backlog[i]=newBacklog;
+        nextSt.lastDemand[i]=demandIn;
+        // Advance this tier's incoming pipeline
+        nextSt.shipPipe[i]=pipe.slice(1);
+        // Tier i's shipped quantity moves into downstream tier (i-1)'s pipeline
+        if(i>0)nextSt.shipPipe[i-1].push(shipped);
+      }
+      // Factory (tier 3) production order enters Factory's own pipeline
+      if(members.length>=4){
+        nextSt.shipPipe[3].push(orders[3]);
+      }else if(members.length>0){
+        nextSt.shipPipe[members.length-1].push(orders[members.length-1]);
+      }
+      newState[pod]=nextSt;
+      members.forEach((id,i)=>{
+        const arriving=(st.shipPipe[i]||[8,8])[0]||0;
+        const avail=(st.inv[i]||0)+arriving;
+        const shipped=avail-nextSt.inv[i];
+        const holdCost=nextSt.inv[i]*CFG.holding;
+        const backCost=nextSt.backlog[i]*CFG.backlog;
+        const cost=Math.round((holdCost+backCost)*100)/100;
+        const profit=Math.round((shipped*CFG.price-cost)*100)/100;
+        results[id]={pod:+pod,tier:TIERS[i%4],demandIn:nextSt.lastDemand[i],order:orders[i],shipped,inventory:nextSt.inv[i],backlog:nextSt.backlog[i],cost,profit};
+      });
+    });
+    return{results,backfill,state:newState}}
+  function bot(id,round,ctx={}){
+    const r=rng(id+'|bg|'+round);
+    const d=ctx.demandIn??CFG.demandMean,inv=ctx.inv??12,bk=ctx.backlog??0;
+    const adj=Math.round(0.35*(12-inv+bk)+(r()-0.5)*2);
+    return{order:clamp(d+adj,0,60)};
+  }
+  function context(room,uid){
+    const P=room.players||{},me=P[uid];if(!me||!me.pod)return'';
+    const members=podMembersSorted(P,me.pod);const idx=members.indexOf(uid);if(idx<0)return'';
+    const st=((room.state||{})[room.round-1]||{})[me.pod]||initPodState();
+    const pipe=st.shipPipe[idx]||[8,8];
+    return`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 text-center">
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5"><div class="text-[10px] uppercase text-slate-500">Your Tier</div><div class="text-sm font-bold text-emerald-300">${TIERS[idx%4]}</div></div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5"><div class="text-[10px] uppercase text-slate-500">On-Hand / Backlog</div><div class="text-sm font-bold">${st.inv[idx]} <span class="text-rose-300">/ ${st.backlog[idx]}</span></div></div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5"><div class="text-[10px] uppercase text-slate-500">Arriving Next</div><div class="text-sm font-bold text-indigo-300">${pipe[0]||0} <span class="text-xs text-slate-500">(then ${pipe[1]||0})</span></div></div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-2.5"><div class="text-[10px] uppercase text-slate-500">Last Demand Seen</div><div class="text-sm font-bold text-amber-300">${st.lastDemand[idx]} units</div></div>
+    </div>`;
+  }
+  return{id:'beergame',title:'Beer Game (Bullwhip)',domain:'scm',accent:'emerald',icon:'layers',
+    tagline:'Four tiers. 2-round shipping lag. Watch the bullwhip whip.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['4 linked echelons: Retailer → Wholesaler → Distributor → Factory.','Shipments take 2 rounds to arrive; holding costs ₹0.50/unit, backlog costs ₹1.00/unit.','End-customer demand averages ~8 units/round (toggling Shock spikes demand +50%).','Watch your incoming pipeline before panic-ordering!'],
+    decisionSchema:[{key:'order',type:'number',label:'Order to upstream supplier (units)',min:0,max:60,step:1,unit:'units',default:8}],
+    resultColumns:[{key:'tier',label:'Tier'},{key:'demandIn',label:'Req'},{key:'order',label:'Order'},{key:'shipped',label:'Ship'},{key:'inventory',label:'Inv'},{key:'backlog',label:'Back'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i){const o=numOr(i.order,8);return[{label:'Order placed',value:o+' units',color:'indigo'},{label:'Hold / Backlog',value:'₹0.5 / ₹1.0',color:'amber'},{label:'Shipping lag',value:CFG.leadTime+' rounds',color:'emerald'}]},
+    context,
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>bot(id,ctx.round||1,ctx),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — the bullwhip effect</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>End-customer demand stays close to ${CFG.demandMean}/round, yet order variance amplifies upstream from Retailer to Factory.</li><li>Root causes: ignoring units already in the 2-round pipeline, backlog panic, and zero demand visibility.</li><li>Remedies: share POS demand across tiers, stabilize order-up-to policies, and shorten lead times.</li></ul></div>`}},
+    copy:{landing:{headline:'Four tiers.<br><span class="gt">One order each.</span>',blurb:'Run one echelon of a linked supply chain with a 2-round pipeline lag. Over-ordering ripples upstream as the bullwhip effect.'},
+      phases:[{label:'Phase 1 · Siloed',pill:'ph1',blurb:'Rounds 1–3: You only see orders hitting your own tier.'},{label:'Phase 2 · Chain View',pill:'ph2',blurb:'Rounds 4–8: Full supply chain inventory & orders visible.'}]}};
+})();
+
+/* ---------- #4 FORECAST-SIGNAL NEWSVENDOR ---------- */
+SIMS.forecast=(()=>{
+  const CFG={unitCost:20,price:50,salvage:5,mean:200,sd:60,signalSd:40,rounds:8,podSize:4,supportsShock:false};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function getPodSignal(code,round,pod){
+    const r=rng(code+':fc:'+round+':'+pod);
+    const trueD=Math.max(0,Math.round(CFG.mean+norm(r)*CFG.sd));
+    const signal=Math.max(0,Math.round(trueD+norm(r)*CFG.signalSd));
+    return{trueD,signal};
+  }
+  function profit(q,d){const sold=Math.min(q,d);return Math.round(CFG.price*sold+CFG.salvage*(q-sold)-CFG.unitCost*q)}
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const{trueD,signal}=getPodSignal(code,R,pod);
+      pods[pod].forEach(id=>{let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=bot(id,R,signal);backfill[id]={inputs:inp,auto:true}}
+        const q=clamp(Math.round(numOr(inp.qty,CFG.mean)),0,800);
+        const w=clamp(numOr(inp.weight,50)/100,0,1);
+        results[id]={pod:+pod,order:q,signal,posterior:Math.round(CFG.mean*(1-w)+signal*w),demand:trueD,sold:Math.min(q,trueD),profit:profit(q,trueD)}})});
+    return{results,backfill}}
+  function bot(id,round,signal=CFG.mean){
+    const r=rng(id+'|fc|'+round);
+    const w=clamp(0.45+0.4*r(),0,1);
+    const postMean=CFG.mean*(1-w)+signal*w;
+    const cr=(CFG.price-CFG.unitCost)/(CFG.price-CFG.salvage);
+    const postSd=Math.sqrt(1/(1/(CFG.sd*CFG.sd)+1/(CFG.signalSd*CFG.signalSd)));
+    return{qty:clamp(Math.round((postMean+postSd*normInv(cr))/10)*10,40,400),weight:Math.round(w*100)};
+  }
+  function context(room,uid){
+    const me=(room.players||{})[uid];if(!me||!me.pod)return'';
+    const{signal}=getPodSignal(room._code||SIM_CODE||'ROOM',room.round,me.pod);
+    return`<div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+      <div><div class="text-[11px] uppercase font-bold text-rose-300">Pre-Order Forecast Signal</div><div class="text-xs text-slate-400">Prior mean = ${CFG.mean} (σ=${CFG.sd}) · Signal noise σ=${CFG.signalSd}</div></div>
+      <div class="text-2xl font-black text-white">${signal} <span class="text-xs font-normal text-slate-400">units</span></div>
+    </div>`;
+  }
+  function bench(){
+    const vPrior=CFG.sd*CFG.sd,vSig=CFG.signalSd*CFG.signalSd;
+    const optW=vPrior/(vPrior+vSig);
+    const postSd=Math.sqrt(1/(1/vPrior+1/vSig));
+    return{optWeight:+(optW*100).toFixed(1),postSd:+postSd.toFixed(1)};
+  }
+  return{id:'forecast',title:'Forecast-Signal Newsvendor',domain:'decision',accent:'rose',icon:'activity',
+    tagline:'A noisy forecast arrives. How much do you trust it?',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Same economics as Newsvendor: Cost ₹20, Price ₹50, Salvage ₹5 (Critical Ratio 66.7%).','Before ordering, you receive a noisy forecast signal (error σ = 40) on top of prior Normal(200, 60).','Blend the prior mean and signal using Bayesian updating, then add safety stock for the 66.7% fractile.'],
+    decisionSchema:[
+      {key:'weight',type:'slider',label:'Trust in signal (%)',min:0,max:100,step:5,unit:'%',default:65},
+      {key:'qty',type:'number',label:'Order Quantity',min:0,max:450,step:5,unit:'units',default:220}],
+    resultColumns:[{key:'order',label:'Order'},{key:'signal',label:'Signal'},{key:'posterior',label:'Post.'},{key:'demand',label:'Actual'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i,room,uid){
+      const w=clamp(numOr(i.weight,65)/100,0,1);
+      let sig=CFG.mean;
+      if(room&&uid&&room.players&&room.players[uid]?.pod){sig=getPodSignal(room._code||SIM_CODE||'ROOM',room.round,room.players[uid].pod).signal}
+      const post=Math.round(CFG.mean*(1-w)+sig*w);
+      return[{label:'Signal trust',value:Math.round(w*100)+'%',color:'rose'},{label:'Blended mean',value:post+' units',color:'indigo'},{label:'Prior / Sig σ',value:`${CFG.sd} / ${CFG.signalSd}`,color:'amber'}];
+    },
+    context,
+    engine:{phaseOf,resolve,bench,bot:(id,p,ctx)=>bot(id,ctx.round||1,ctx.signal||CFG.mean),
+      debrief(room,b){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — Bayesian signal weighting</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>Optimal Bayesian weight w* = σ²_prior / (σ²_prior + σ²_signal) = <b>${b.optWeight}%</b>.</li><li>Posterior uncertainty drops from σ = ${CFG.sd} to <b>σ_post = ${b.postSd}</b>.</li><li>Optimal order = (1−w*)·200 + w*·Signal + z(66.7%)·${b.postSd}.</li></ul></div>`}},
+    copy:{landing:{headline:'A noisy signal.<br><span class="gt">How much do you trust it?</span>',blurb:'Demand is uncertain. Before ordering, you see a noisy forecast. Blend prior and signal optimally.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Calibrate your trust in the forecast.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare posterior accuracy across your pod.'}]}};
+})();
+
+/* ---------- #5 AUCTION (Common-Value Sealed-Bid with Private Signals) ---------- */
+SIMS.auction=(()=>{
+  const CFG={valueMean:100,valueSd:20,sigSd:12,rounds:8,podSize:4,supportsShock:false};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function podAuctionData(code,round,pod,id){
+    const rCommon=rng(code+':auc:'+round+':'+pod);
+    const trueVal=Math.max(20,Math.round(CFG.valueMean+norm(rCommon)*CFG.valueSd));
+    const rId=rng(code+':auc:'+round+':'+pod+':'+id);
+    const estimate=Math.max(10,Math.round(trueVal+norm(rId)*CFG.sigSd));
+    return{trueVal,estimate};
+  }
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const rTie=rng(code+':auctie:'+R+':'+pod);
+      const bidders=pods[pod].map(id=>{
+        const{trueVal,estimate}=podAuctionData(code,R,pod,id);
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=bot(id,R,estimate);backfill[id]={inputs:inp,auto:true}}
+        const bid=clamp(Math.round(numOr(inp.bid,estimate*0.85)),0,300);
+        return{id,bid,trueVal,estimate,tie:rTie()};
+      });
+      const sorted=[...bidders].sort((a,b)=>b.bid-a.bid||b.tie-a.tie);
+      const winner=sorted[0];
+      bidders.forEach(b=>{
+        const won=b.id===winner.id;
+        const surplus=won?Math.round(b.trueVal-b.bid):0;
+        results[b.id]={pod:+pod,estimate:b.estimate,bid:b.bid,trueVal:b.trueVal,win:won?'WIN':'—',pricePaid:won?b.bid:0,profit:surplus};
+      });
+    });
+    return{results,backfill}}
+  function bot(id,round,est=CFG.valueMean){const r=rng(id+'|auc|'+round);return{bid:clamp(Math.round(est*(0.75+0.2*r())),5,250)}}
+  function context(room,uid){
+    const me=(room.players||{})[uid];if(!me||!me.pod)return'';
+    const{estimate}=podAuctionData(room._code||SIM_CODE||'ROOM',room.round,me.pod,uid);
+    return`<div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+      <div><div class="text-[11px] uppercase font-bold text-rose-300">Your Private Signal</div><div class="text-xs text-slate-400">Common asset value ~ N(100, 20); your signal has noise σ = ${CFG.sigSd}</div></div>
+      <div class="text-2xl font-black text-white">₹${estimate}</div>
+    </div>`;
+  }
+  return{id:'auction',title:'Sealed-Bid Auction',domain:'decision',accent:'rose',icon:'gavel',
+    tagline:'First-price sealed bid. Win and you pay your bid.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['4 bidders compete for one common-value asset in a first-price sealed-bid auction.','Each round you get a private noisy estimate (σ = ₹12) of the true asset value.','Highest bid wins, pays their bid, and earns (True Value − Bid). Overbidding triggers the Winner’s Curse!'],
+    decisionSchema:[{key:'bid',type:'number',label:'Your Sealed Bid (₹)',min:0,max:250,step:1,unit:'₹',default:80}],
+    resultColumns:[{key:'estimate',label:'Est',fmt:v=>'₹'+v},{key:'bid',label:'Bid',fmt:v=>'₹'+v},{key:'trueVal',label:'Value',fmt:v=>'₹'+v},{key:'win',label:'Result'},{key:'pricePaid',label:'Paid',fmt:v=>'₹'+v},{key:'profit',label:'Surplus',fmt:v=>rs(v),signed:true}],
+    summary(i){return[{label:'Your bid',value:'₹'+numOr(i.bid,80),color:'rose'},{label:'Prior value',value:`₹${CFG.valueMean}±${CFG.valueSd}`,color:'indigo'},{label:'Format',value:'1st-price common',color:'amber'}]},
+    context,
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>bot(id,ctx.round||1,ctx.estimate||CFG.valueMean),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — the Winner's Curse</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>The winner is usually the bidder who received the <b>highest noisy signal</b> — so naive bidding at your estimate loses money on average.</li><li>Rational bidding shades down twice: for first-price competition <i>and</i> conditioned on having the highest signal among 4 bidders.</li><li>How much did you shade below your private estimate?</li></ul></div>`}},
+    copy:{landing:{headline:'Sealed bid.<br><span class="gt">Beware the winner\'s curse.</span>',blurb:'One prize, common unknown value, private noisy estimates. Highest bid wins and pays their bid.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Bid against hidden rivals.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Full bid & surplus history revealed.'}]}};
+})();
+
+/* ---------- #6 PRODUCTION SCHEDULING ---------- */
+SIMS.scheduling=(()=>{
+  const CFG={rounds:8,podSize:4,totalUnits:200,maxPerLine:120,setupCost:300,marginPerUnit:10,variableCost:4,supportsShock:true,shock:0.75};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const demandCap=Math.round(CFG.totalUnits*(room.demandShock?CFG.shock:1));
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      pods[pod].forEach(id=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=bot(id,R);backfill[id]={inputs:inp,auto:true}}
+        const alloc=inp.lines||inp;
+        const a=clamp(Math.round(numOr(alloc.A,0)),0,CFG.maxPerLine);
+        const b=clamp(Math.round(numOr(alloc.B,0)),0,CFG.maxPerLine);
+        const c=clamp(Math.round(numOr(alloc.C,0)),0,CFG.maxPerLine);
+        const rawTot=a+b+c;
+        const produced=Math.min(rawTot,demandCap);
+        const linesUsed=[a,b,c].filter(x=>x>0).length;
+        const setups=linesUsed*CFG.setupCost;
+        const revenue=produced*CFG.marginPerUnit;
+        const varC=rawTot*CFG.variableCost;
+        const profit=Math.round(revenue-varC-setups);
+        results[id]={pod:+pod,A:a,B:b,C:c,total:rawTot,setups:linesUsed,produced,profit};
+      });
+    });
+    return{results,backfill}}
+  function bot(id,round){const r=rng(id+'|sch|'+round);if(r()<0.45)return{lines:{A:120,B:80,C:0}};if(r()<0.75)return{lines:{A:100,B:100,C:0}};return{lines:{A:80,B:60,C:60}}}
+  return{id:'scheduling',title:'Production Scheduling',domain:'production',accent:'amber',icon:'factory',
+    tagline:'Allocate units across three lines. Each active line incurs a setup.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Demand cap is 200 units (150 during shock); unit margin ₹10 − ₹4 variable cost = ₹6 contribution.','Each production line is capped at 120 units/round and charges ₹300 fixed setup if used (> 0).','Allocating above demand wastes ₹4/unit variable cost on unsold inventory!'],
+    decisionSchema:[{key:'lines',type:'allocation',label:'Allocate units across lines (max 120/line)',default:{A:100,B:100,C:0},buckets:[{key:'A',label:'Line A (max 120)',max:120},{key:'B',label:'Line B (max 120)',max:120},{key:'C',label:'Line C (max 120)',max:120}],total:200}],
+    resultColumns:[{key:'A',label:'A'},{key:'B',label:'B'},{key:'C',label:'C'},{key:'produced',label:'Prod'},{key:'setups',label:'Setups'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i,room){
+      const lines=i.lines||{};const a=clamp(numOr(lines.A,0),0,120),b=clamp(numOr(lines.B,0),0,120),c=clamp(numOr(lines.C,0),0,120);
+      const used=[a,b,c].filter(x=>x>0).length;
+      const cap=Math.round(CFG.totalUnits*(room&&room.demandShock?CFG.shock:1));
+      const prod=Math.min(a+b+c,cap);
+      const est=prod*CFG.marginPerUnit-(a+b+c)*CFG.variableCost-used*CFG.setupCost;
+      return[{label:'Lines used',value:used+' (cap '+cap+')',color:'amber'},{label:'Setup cost',value:rs(used*CFG.setupCost),color:'rose'},{label:'Est. Profit',value:rs(est),color:'emerald'}];
+    },
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>bot(id,ctx.round||1),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — line balancing & setups</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>Each active line costs ${rs(CFG.setupCost)} in setup and maxes out at ${CFG.maxPerLine} units.</li><li>Normal demand (200 units): 1 line caps at 120 units (₹420 profit); <b>2 lines reach 200 units (₹600 profit)</b>; 3 lines waste ₹300 on an extra setup (₹300 profit).</li><li>During a −25% shock (150 units), 2 lines still beat 1 line (150×6−600=₹300 vs 120×6−300=₹420 — wait: 1 line actually wins during shock!).</li></ul></div>`}},
+    copy:{landing:{headline:'Three lines.<br><span class="gt">One setup each.</span>',blurb:'Split production across three capacity-constrained lines. Consolidate volume to avoid setup penalties without starving demand.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Balance capacity vs setups.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare schedules across your pod.'}]}};
+})();
+
+/* ---------- #7 SUPPLIER SELECTION ---------- */
+SIMS.supplier=(()=>{
+  const CFG={rounds:8,podSize:4,demand:200,price:20,
+    suppliers:{A:{unitCost:8,reliability:0.95,leadTime:2},B:{unitCost:7,reliability:0.8,leadTime:4},C:{unitCost:6,reliability:0.6,leadTime:6}},
+    stockoutPenalty:15,supportsShock:false};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const seed=rng(code+':sup:'+R+':'+pod);
+      // Roll each supplier's reliability ONCE for the entire pod this round
+      const supOk={A:seed()<CFG.suppliers.A.reliability,B:seed()<CFG.suppliers.B.reliability,C:seed()<CFG.suppliers.C.reliability};
+      pods[pod].forEach(id=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=genericBot(SIMS.supplier.decisionSchema,id+'|sup|'+R);backfill[id]={inputs:inp,auto:true}}
+        const raw=inp.alloc||inp;
+        let qA=Math.max(0,numOr(raw.A,0)),qB=Math.max(0,numOr(raw.B,0)),qC=Math.max(0,numOr(raw.C,0));
+        const rawSum=qA+qB+qC;
+        if(rawSum>CFG.demand){const scale=CFG.demand/rawSum;qA=Math.round(qA*scale);qB=Math.round(qB*scale);qC=CFG.demand-qA-qB}
+        const qtyMap={A:qA,B:qB,C:qC};
+        let recv=0,cost=0,leadSum=0,totOrder=qA+qB+qC;
+        ['A','B','C'].forEach(s=>{const q=qtyMap[s],sdef=CFG.suppliers[s];
+          recv+=supOk[s]?q:Math.round(q*0.5);
+          cost+=q*sdef.unitCost;leadSum+=sdef.leadTime*q});
+        const avgLead=totOrder>0?leadSum/totOrder:0;
+        const sold=Math.min(CFG.demand,recv);
+        const missed=Math.max(0,CFG.demand-recv);
+        const profit=Math.round(sold*CFG.price-cost-missed*CFG.stockoutPenalty);
+        results[id]={pod:+pod,received:Math.round(recv),cost:Math.round(cost),leadtime:+avgLead.toFixed(1),missed,sold,profit};
+      });
+    });
+    return{results,backfill}}
+  return{id:'supplier',title:'Supplier Selection',domain:'scm',accent:'emerald',icon:'truck',
+    tagline:'Cheap, reliable, fast — balance dual-sourcing risk.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Demand is 200 units/round; selling price ₹20/unit; stockout penalty ₹15/unit.','Unreliable suppliers deliver only 50% of your order when disrupted (all pod players face the same disruption roll).','Orders above 200 total units are scaled back proportionally.'],
+    decisionSchema:[{key:'alloc',type:'allocation',label:'Split 200-unit order across suppliers',default:{A:120,B:50,C:30},buckets:[{key:'A',label:'A: ₹8, 95% rel.'},{key:'B',label:'B: ₹7, 80% rel.'},{key:'C',label:'C: ₹6, 60% rel.'}],total:200}],
+    resultColumns:[{key:'received',label:'Recv'},{key:'cost',label:'Cost',fmt:v=>rs(v)},{key:'leadtime',label:'Lead'},{key:'missed',label:'Miss'},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i){const a=i.alloc||{};const qA=numOr(a.A,0),qB=numOr(a.B,0),qC=numOr(a.C,0);const expRecv=Math.round(qA*0.975+qB*0.9+qC*0.8);const estCost=qA*8+qB*7+qC*6;return[{label:'Purchase cost',value:rs(estCost),color:'amber'},{label:'Expected delivery',value:expRecv+' units',color:'emerald'},{label:'Stockout penalty',value:'₹'+CFG.stockoutPenalty+'/unit',color:'rose'}]},
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>genericBot(SIMS.supplier.decisionSchema,id+'|sup|'+(ctx.round||1)),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — supplier risk vs unit cost</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>Supplier C saves ₹2/unit upfront vs A, but a 40% chance of half-delivery triggers ₹15/unit stockout penalties (plus ₹20 lost revenue = ₹35 total hit!).</li><li>Dual-sourcing buffers catastrophic single-supplier failures.</li><li>Total landed cost always beats lowest quoted price.</li></ul></div>`}},
+    copy:{landing:{headline:'Cheap. Reliable. Fast.<br><span class="gt">Pick two.</span>',blurb:'Split your 200-unit order across three suppliers with different costs, reliability, and lead times.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Test sourcing mixes.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Benchmark supplier resilience across your pod.'}]}};
+})();
+
+/* ---------- #8 LOGISTICS ROUTING ---------- */
+SIMS.logistics=(()=>{
+  const CFG={rounds:8,podSize:4,demand:200,price:25,holding:0.5,stockoutPenalty:8,
+    routes:{Fast:{transit:1,cost:6,service:0.95},Balanced:{transit:3,cost:3,service:0.85},Cheap:{transit:5,cost:1.5,service:0.7}},supportsShock:true,shock:0.7};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const demand=Math.round(CFG.demand*(room.demandShock?CFG.shock:1));
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      pods[pod].forEach(id=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=genericBot(SIMS.logistics.decisionSchema,id+'|log|'+R);backfill[id]={inputs:inp,auto:true}}
+        const routeKey=CFG.routes[inp.route]?inp.route:'Balanced';
+        const r=CFG.routes[routeKey];
+        const ship=clamp(Math.round(numOr(inp.shipSize,CFG.demand)),0,400);
+        const delivered=Math.round(ship*r.service);
+        const sold=Math.min(demand,delivered);
+        const missed=Math.max(0,demand-delivered);
+        const hold=Math.max(0,delivered-demand)*CFG.holding;
+        const freight=ship*r.cost;
+        const profit=Math.round(sold*CFG.price-freight-hold-missed*CFG.stockoutPenalty);
+        results[id]={pod:+pod,route:routeKey,ship,delivered,service:Math.round(r.service*100)+'%',cost:Math.round(freight+hold),profit};
+      });
+    });
+    return{results,backfill}}
+  return{id:'logistics',title:'Logistics Routing',domain:'scm',accent:'emerald',icon:'map-pin',
+    tagline:'Fast, cheap, reliable. Choose your lane & shipment size.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Demand is 200 units (140 during shock) at ₹25/unit revenue; unmet demand incurs ₹8/unit penalty.','Each lane differs in freight cost/unit and delivery yield (Fast 95%, Balanced 85%, Cheap 70%).','Size your shipment to account for expected transit losses without over-freighting!'],
+    decisionSchema:[
+      {key:'route',type:'choice',label:'Route',default:'Balanced',options:[
+        {value:'Fast',label:'Fast',sub:'₹6 · 1d · 95%'},{value:'Balanced',label:'Balanced',sub:'₹3 · 3d · 85%'},{value:'Cheap',label:'Cheap',sub:'₹1.5 · 5d · 70%'}]},
+      {key:'shipSize',type:'number',label:'Shipment Size',min:0,max:400,step:10,unit:'units',default:235}],
+    resultColumns:[{key:'route',label:'Route'},{key:'ship',label:'Ship'},{key:'delivered',label:'Recv'},{key:'service',label:'Service'},{key:'cost',label:'Cost',fmt:v=>rs(v)},{key:'profit',label:'Profit',fmt:v=>rs(v),signed:true}],
+    summary(i){const r=CFG.routes[i.route]||CFG.routes.Balanced,s=numOr(i.shipSize,235);return[{label:'Est. delivered',value:Math.round(s*r.service)+' units',color:'emerald'},{label:'Freight total',value:rs(Math.round(s*r.cost)),color:'amber'},{label:'Service yield',value:(r.service*100)+'%',color:'indigo'}]},
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>genericBot(SIMS.logistics.decisionSchema,id+'|log|'+(ctx.round||1)),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — routing & yield tradeoffs</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>Cheap lanes have ₹1.5/unit freight, so shipping ~286 units delivers 200 units for only ₹429 freight — unless transit time or shrink penalty rises!</li><li>Fast lanes require less buffer inventory (211 units) when freight costs matter less than responsiveness.</li><li>Optimal shipment size inflates order quantity by 1 / service_yield.</li></ul></div>`}},
+    copy:{landing:{headline:'Fast. Cheap. Reliable.<br><span class="gt">Choose your lane.</span>',blurb:'Ship product via one of three lanes. Each trades off freight cost, transit time, and delivery yield.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Tune lane & shipment buffer.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare routing margins in your pod.'}]}};
+})();
+
+/* ---------- #9 QUALITY & INSPECTION ---------- */
+SIMS.quality=(()=>{
+  const CFG={rounds:8,podSize:4,batch:500,defectRate:0.08,inspectCost:2,escapeCost:25,reworkCost:6,supportsShock:false};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const r=rng(code+':q:'+R+':'+pod);
+      const defects=clamp(Math.round(CFG.batch*(CFG.defectRate+norm(r)*0.015)),5,120);
+      pods[pod].forEach(id=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=genericBot(SIMS.quality.decisionSchema,id+'|q|'+R);backfill[id]={inputs:inp,auto:true}}
+        const inspPct=clamp(numOr(inp.inspect,35),0,100)/100;
+        // Diminishing marginal detection efficiency creates a true interior optimum
+        const catchProb=1-Math.pow(1-inspPct,2);
+        const caught=Math.round(defects*catchProb);
+        const escapes=defects-caught;
+        const inspectCost=Math.round(CFG.batch*inspPct*CFG.inspectCost);
+        const escapeCost=escapes*CFG.escapeCost;
+        const reworkCost=caught*CFG.reworkCost;
+        const profit=-inspectCost-escapeCost-reworkCost;
+        results[id]={pod:+pod,inspected:Math.round(CFG.batch*inspPct),caught,escapes,inspectCost,rework:reworkCost,escape:escapeCost,profit};
+      });
+    });
+    return{results,backfill}}
+  return{id:'quality',title:'Quality & Inspection',domain:'production',accent:'amber',icon:'shield-check',
+    tagline:'Inspect enough to catch defects — without over-inspecting.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['Batch size = 500 units; defect rate averages 8% (~40 defects/batch).','Inspection costs ₹2/unit inspected; rework costs ₹6/caught defect; customer escape costs ₹25/missed defect.','Detection has diminishing returns (catch rate = 1 − (1 − p)²), so 100% inspection wastes cash!'],
+    decisionSchema:[{key:'inspect',type:'slider',label:'Inspection rate (%)',min:0,max:100,step:5,unit:'%',default:35}],
+    resultColumns:[{key:'inspected',label:'Insp'},{key:'caught',label:'Caught'},{key:'escapes',label:'Escapes'},{key:'inspectCost',label:'InspCost',fmt:v=>rs(v)},{key:'escape',label:'EscCost',fmt:v=>rs(v)},{key:'profit',label:'Net Cost',fmt:v=>rs(v),signed:true}],
+    summary(i){const p=clamp(numOr(i.inspect,35)/100,0,1),catchRate=1-Math.pow(1-p,2),def=CFG.batch*CFG.defectRate;
+      const caught=Math.round(def*catchRate),escN=Math.round(def-caught),estCost=Math.round(CFG.batch*p*CFG.inspectCost+caught*CFG.reworkCost+escN*CFG.escapeCost);
+      return[{label:'Est. catch rate',value:Math.round(catchRate*100)+'%',color:'indigo'},{label:'Escapes / Caught',value:`${escN} / ${caught}`,color:'rose'},{label:'Expected cost',value:rs(-estCost),color:'amber'}]},
+    engine:{phaseOf,resolve,bench:()=>({}),bot:(id,p,ctx)=>genericBot(SIMS.quality.decisionSchema,id+'|q|'+(ctx.round||1)),
+      debrief(){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — Cost of Quality (COQ)</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>With ~40 defects, 0% inspection costs ₹1,000 in escapes and 100% inspection costs ₹1,240 in appraisal + rework.</li><li>Marginal benefit of extra inspection equals marginal cost around <b>35–40% inspection</b> (~₹905 total quality cost).</li><li>True prevention beats both appraisal (inspection) and external failure (escapes).</li></ul></div>`}},
+    copy:{landing:{headline:'Catch defects.<br><span class="gt">Don\'t over-inspect.</span>',blurb:'Choose an inspection rate for 500-unit batches. Balance appraisal costs against customer warranty escapes.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Search for the minimum-cost inspection rate.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare COQ across your pod.'}]}};
+})();
+
+/* ---------- #10 CONTRACT NEGOTIATION ---------- */
+SIMS.contracts=(()=>{
+  const CFG={rounds:8,podSize:4,demandMean:200,demandSd:50,unitCost:20,retailPrice:50,salvage:5,supportsShock:false};
+  const phaseOf=r=>!r||r<1?0:r<=3?1:2;
+  function newsvendorOrder(cu,co){if(cu<=0)return 0;if(co<=0)return 400;const cr=cu/(cu+co);return clamp(Math.round(CFG.demandMean+CFG.demandSd*normInv(cr)),0,450)}
+  const PARAM_META={
+    'Wholesale':{p1:{label:'Wholesale price w (₹/unit)',min:20,max:50,step:1,def:35},p2:{label:'Unused (₹0)',min:0,max:0,step:1,def:0}},
+    'Two-part':{p1:{label:'Wholesale price w (₹/unit)',min:10,max:50,step:1,def:20},p2:{label:'Fixed franchise fee F (₹)',min:0,max:10000,step:100,def:2500}},
+    'Revenue-share':{p1:{label:'Supplier rev share (%)',min:0,max:80,step:5,def:30},p2:{label:'Wholesale price w (₹/unit)',min:5,max:40,step:1,def:14}},
+    'Buyback':{p1:{label:'Wholesale price w (₹/unit)',min:20,max:50,step:1,def:38},p2:{label:'Buyback rate (% of w)',min:0,max:100,step:5,def:60}},
+    'Option':{p1:{label:'Option fee per unit (₹)',min:0,max:30,step:1,def:12},p2:{label:'Exercise strike price (₹)',min:0,max:50,step:1,def:25}}
+  };
+  function evalContract(t,p1,p2,D){
+    let order=0,supProfit=0,buyProfit=0;
+    if(t==='Wholesale'){
+      const w=clamp(p1,0,60);order=newsvendorOrder(CFG.retailPrice-w,w-CFG.salvage);
+      const sold=Math.min(order,D);supProfit=Math.round((w-CFG.unitCost)*order);
+      buyProfit=Math.round(CFG.retailPrice*sold+CFG.salvage*(order-sold)-w*order);
+    }else if(t==='Two-part'){
+      const w=clamp(p1,0,60),F=clamp(p2,0,15000);
+      order=newsvendorOrder(CFG.retailPrice-w,w-CFG.salvage);
+      const sold=Math.min(order,D);
+      buyProfit=Math.round(CFG.retailPrice*sold+CFG.salvage*(order-sold)-w*order-F);
+      // Rational buyer rejects negative expected value fee (>~4800)
+      const expSold=Math.min(order,CFG.demandMean);
+      const expBuy=CFG.retailPrice*expSold+CFG.salvage*(order-expSold)-w*order-F;
+      if(expBuy<-300){order=0;supProfit=0;buyProfit=0}
+      else supProfit=Math.round((w-CFG.unitCost)*order+F);
+    }else if(t==='Revenue-share'){
+      const phi=clamp(p1,0,90)/100,w=clamp(p2,0,50);
+      const cu=(1-phi)*CFG.retailPrice-w,co=w-(1-phi)*CFG.salvage;
+      order=newsvendorOrder(cu,co);const sold=Math.min(order,D);
+      supProfit=Math.round(phi*CFG.retailPrice*sold+phi*CFG.salvage*(order-sold)+(w-CFG.unitCost)*order);
+      buyProfit=Math.round((1-phi)*CFG.retailPrice*sold+(1-phi)*CFG.salvage*(order-sold)-w*order);
+    }else if(t==='Buyback'){
+      const w=clamp(p1,0,60),b=Math.max(CFG.salvage,(clamp(p2,0,100)/100)*w);
+      order=newsvendorOrder(CFG.retailPrice-w,w-b);const sold=Math.min(order,D);
+      supProfit=Math.round((w-CFG.unitCost)*order-(b-CFG.salvage)*(order-sold));
+      buyProfit=Math.round(CFG.retailPrice*sold+b*(order-sold)-w*order);
+    }else{
+      const o=clamp(p1,0,45),e=clamp(p2,0,55);
+      order=newsvendorOrder(CFG.retailPrice-(o+e),o);const sold=Math.min(order,D);
+      supProfit=Math.round(o*order+e*sold+CFG.salvage*(order-sold)-CFG.unitCost*order);
+      buyProfit=Math.round((CFG.retailPrice-e)*sold-o*order);
+    }
+    return{order,supProfit,buyProfit,channel:supProfit+buyProfit};
+  }
+  function resolve(room,decisions){
+    const P=room.players||{},R=room.round,pods={},results={},backfill={};
+    const code=room._code||SIM_CODE||'ROOM';
+    Object.keys(P).forEach(id=>{if(P[id].pod)(pods[P[id].pod]=pods[P[id].pod]||[]).push(id)});
+    Object.keys(pods).forEach(pod=>{
+      const r=rng(code+':con:'+R+':'+pod);
+      const D=Math.max(0,Math.round(CFG.demandMean+norm(r)*CFG.demandSd));
+      pods[pod].forEach(id=>{
+        let dec=decisions[id];let inp=dec&&dec.inputs?dec.inputs:dec;
+        if(!inp){inp=bot(id,R);backfill[id]={inputs:inp,auto:true}}
+        const t=PARAM_META[inp.contract]?inp.contract:'Wholesale';
+        const p1=numOr(inp.p1,PARAM_META[t].p1.def),p2=numOr(inp.p2,PARAM_META[t].p2.def);
+        const ev=evalContract(t,p1,p2,D);
+        results[id]={pod:+pod,type:t,p1,p2,order:ev.order,demand:D,buyerProfit:ev.buyProfit,supplierProfit:ev.supProfit,channel:ev.channel,profit:ev.supProfit};
+      });
+    });
+    return{results,backfill}}
+  function bot(id,round){
+    const r=rng(id+'|con|'+round);
+    const picks=[{contract:'Wholesale',p1:35,p2:0},{contract:'Two-part',p1:20,p2:2600},{contract:'Revenue-share',p1:35,p2:13},{contract:'Buyback',p1:40,p2:65},{contract:'Option',p1:14,p2:22}];
+    return picks[Math.floor(r()*picks.length)];
+  }
+  function bench(){
+    const centQ=newsvendorOrder(CFG.retailPrice-CFG.unitCost,CFG.unitCost-CFG.salvage);
+    return{centQ};
+  }
+  return{id:'contracts',title:'Contract Negotiation',domain:'decision',accent:'rose',icon:'file-signature',
+    tagline:'Wholesale, Two-part, Rev-share, Buyback or Option — coordinate the channel.',podSize:4,rounds:8,minPlayers:1,config:CFG,
+    rules:['You are the Supplier (unit cost ₹20) selling to a rational Newsvendor Buyer (retail ₹50, salvage ₹5, demand ~ N(200, 50)).','The buyer automatically orders their optimal quantity Q* for the contract terms you offer (and walks away if Two-part fee pushes expected profit below −₹300).','Your score is Supplier Profit — coordinate the channel to beat double marginalization!'],
+    paramMeta:PARAM_META,
+    decisionSchema:[
+      {key:'contract',type:'choice',label:'Contract Type',default:'Wholesale',options:[
+        {value:'Wholesale',label:'Wholesale',sub:'unit price w'},{value:'Two-part',label:'Two-part',sub:'w + fixed fee'},
+        {value:'Revenue-share',label:'Rev-share',sub:'% rev + w'},{value:'Buyback',label:'Buyback',sub:'w + return %'},{value:'Option',label:'Option',sub:'fee + strike'}]},
+      {key:'p1',type:'number',label:'Parameter 1',min:0,max:100,step:1,unit:'',default:35},
+      {key:'p2',type:'number',label:'Parameter 2',min:0,max:10000,step:1,unit:'',default:0}],
+    resultColumns:[{key:'type',label:'Contract'},{key:'order',label:'Buyer Q'},{key:'demand',label:'Demand'},{key:'buyerProfit',label:'Buyer',fmt:v=>rs(v)},{key:'channel',label:'Channel',fmt:v=>rs(v)},{key:'profit',label:'Supplier',fmt:v=>rs(v),signed:true}],
+    summary(i){
+      const t=PARAM_META[i.contract]?i.contract:'Wholesale';
+      const p1=numOr(i.p1,PARAM_META[t].p1.def),p2=numOr(i.p2,PARAM_META[t].p2.def);
+      const ev=evalContract(t,p1,p2,CFG.demandMean);
+      return[{label:'Buyer order Q*',value:ev.order+' units',color:'indigo'},{label:'At mean D, Buyer',value:rs(ev.buyProfit),color:'amber'},{label:'At mean D, Supplier',value:rs(ev.supProfit),color:'emerald'}];
+    },
+    engine:{phaseOf,resolve,bench,bot:(id,p,ctx)=>bot(id,ctx.round||1),
+      debrief(room,b){return`<div class="glass p-5"><h3 class="font-bold mb-2">Debrief — channel coordination</h3><ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5"><li>A centralized channel orders <b>${b.centQ} units</b> (critical ratio 66.7%).</li><li>Pure Wholesale suffers double marginalization: high <i>w</i> boosts margin/unit but shrinks buyer order Q*.</li><li>Two-part (<i>w = ₹20 + fee F</i>), Revenue-share (<i>w = (1−φ)·₹20</i>), and Buyback/Option contracts restore Q* ≈ ${b.centQ} while transferring surplus to you!</li></ul></div>`}},
+    copy:{landing:{headline:'Pick a contract.<br><span class="gt">Coordinate the channel.</span>',blurb:'Offer contract terms as the Supplier. A rational buyer best-responds with their optimal order quantity.'},
+      phases:[{label:'Phase 1 · Blind',pill:'ph1',blurb:'Rounds 1–3: Test contract structures.'},{label:'Phase 2 · Transparent',pill:'ph2',blurb:'Rounds 4–8: Compare supplier & channel profits across your pod.'}]}};
+})();
+
+const SIM_LIST=Object.values(SIMS);
+
+/* ============================================================
+   BLOCK C — shared multiplayer shell + features
+   ============================================================ */
+const FB={apiKey:"AIzaSyAkkJhtXJa5GaA1truFtjW4A0xuxX3NaOo",authDomain:"sdm-simulation.firebaseapp.com",databaseURL:"https://sdm-simulation-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sdm-simulation",storageBucket:"sdm-simulation.firebasestorage.app",messagingSenderId:"62337251756",appId:"1:62337251756:web:aab8dd642057669fbee209"};
+if(typeof firebase!=='undefined'){firebase.initializeApp(FB)}
+const db=typeof firebase!=='undefined'?firebase.database():null;
+const $=id=>document.getElementById(id),R=p=>db.ref(p);
+const COL=['#6366f1','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4'];
+const S={code:null,host:false,uid:localStorage.getItem('sim_uid')||('p_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36)),
+  room:null,dec:null,decs:{},chat:[],busy:false,subRound:null,
+  simId:'oligopoly',sim:SIMS.oligopoly,domainFilter:'all',
+  local:{inputs:{},sent:false},subs:{},charts:{},chatPod:null,hostPodFilter:'all',timerIv:null,showRules:false};
+let SIM_CODE='';
+localStorage.setItem('sim_uid',S.uid);
+
+function toast(m,t){const c={error:'bg-red-600',success:'bg-emerald-600',warn:'bg-amber-600'}[t]||'bg-indigo-600';const e=document.createElement('div');
+  e.className=c+' text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium max-w-sm';e.textContent=m;$('toasts').appendChild(e);setTimeout(()=>e.remove(),3500)}
+const icons=()=>window.lucide&&lucide.createIcons();
+function view(v){['landing','student','host'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v))}
+function sub(name,ref,ev,cb){if(S.subs[name])S.subs[name].ref.off(ev,S.subs[name].cb);ref.on(ev,cb);S.subs[name]={ref,cb}}
+function unsub(){Object.values(S.subs).forEach(s=>s.ref.off());S.subs={};Object.keys(S.charts).forEach(k=>{S.charts[k].destroy();delete S.charts[k]});if(S.timerIv){clearInterval(S.timerIv);S.timerIv=null}}
+function setURL(p){const u=new URL(location.href);u.search='';Object.entries(p).forEach(([k,v])=>u.searchParams.set(k,v));history.replaceState(null,'',u)}
+function chart(id,cfg){if(S.charts[id]){S.charts[id].destroy();delete S.charts[id]}const c=$(id);if(!c||typeof Chart==='undefined')return;
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1',usePointStyle:true}}}},cfg.options||{});
+  cfg.options.scales=Object.assign({x:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(51,65,85,.35)'}}},cfg.options.scales||{});
+  S.charts[id]=new Chart(c,cfg)}
+function phaseMeta(p){
+  if(!p||p<1)return['Lobby','ph2','Waiting for instructor to assign pods.'];
+  const phs=(S.sim.copy&&S.sim.copy.phases)||[];
+  const idx=clamp(p-1,0,Math.max(0,phs.length-1));
+  const ph=phs[idx];
+  if(ph)return[ph.label,ph.pill||'ph2',ph.blurb||''];
+  return{1:['Phase 1','ph1','Early rounds.'],2:['Phase 2','ph2','Full history unlocked.'],3:['Phase 3','ph3','Late game.']}[p]||['Active','ph2',''];
+}
+function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')}
+async function uniqueCode(){for(let i=0;i<10;i++){const c='OM-'+rand(3).toUpperCase();if(!(await R('rooms/'+c).once('value')).exists())return c}throw new Error('Could not generate a game code')}
+const results=()=>(S.room&&S.room.results)||{},rounds=()=>Object.keys(results()).map(Number).sort((a,b)=>a-b);
+const members=pod=>Object.entries((S.room&&S.room.players)||{}).filter(([,p])=>p.pod===pod).map(([id,p])=>({id,...p}));
+const myTotal=id=>rounds().reduce((s,r)=>s+(((results()[r]||{})[id]||{}).profit||0),0);
+const podRank=(pod,uid)=>{const sorted=members(pod).map(m=>({id:m.id,v:myTotal(m.id)})).sort((a,b)=>b.v-a.v);return sorted.findIndex(x=>x.id===uid)+1};
+
+/* ---------- landing grid & preview ---------- */
+function selectSim(simId,notify=false){
+  S.simId=simId;S.sim=SIMS[simId]||SIMS.oligopoly;
+  $('join-sub').textContent='Join '+S.sim.title;
+  $('host-sub').textContent='Create '+S.sim.title;
+  if(S.sim.copy?.landing){
+    $('hero-title').innerHTML=S.sim.copy.landing.headline;
+    $('hero-blurb').textContent=S.sim.copy.landing.blurb;
+  }
+  renderSimGrid();
+  if(notify)toast(`${S.sim.title} selected`,'success');
+}
+
+function renderSimGrid(){
+  const domains=[['all','All (10)'],['ops','Ops'],['scm','Supply Chain'],['production','Production'],['decision','Decision']];
+  $('domain-filters').innerHTML=domains.map(([k,lbl])=>`<button data-dom="${k}" class="px-3 py-1 rounded-full text-xs font-semibold border ${S.domainFilter===k?'bg-indigo-600/30 border-indigo-400 text-indigo-200':'bg-slate-900/60 border-slate-700 text-slate-400 hover:text-slate-200'}">${lbl}</button>`).join('');
+  document.querySelectorAll('[data-dom]').forEach(b=>b.onclick=()=>{S.domainFilter=b.dataset.dom;renderSimGrid()});
+
+  const accentMap={indigo:'text-indigo-300',emerald:'text-emerald-300',amber:'text-amber-300',rose:'text-rose-300'};
+  const list=SIM_LIST.filter(s=>S.domainFilter==='all'||s.domain===S.domainFilter);
+  $('sim-grid').innerHTML=list.map(s=>{
+    const active=s.id===S.simId;
+    return`<div class="simcard glass p-4 ${active?'ring-2 ring-indigo-400 bg-indigo-950/30':''}" data-sim="${s.id}">
+      <div class="flex items-center justify-between mb-2"><span class="text-xs uppercase font-bold ${accentMap[s.accent]||'text-indigo-300'}">${s.domain}</span><span class="text-[10px] text-slate-500">${s.rounds} rounds</span></div>
+      <div class="font-bold text-sm flex items-center gap-1.5">${esc(s.title)}</div>
+      <p class="text-xs text-slate-400 mt-1 line-clamp-2">${esc(s.tagline)}</p></div>`}).join('');
+  document.querySelectorAll('.simcard').forEach(c=>c.onclick=()=>selectSim(c.dataset.sim,true));
+
+  const cur=S.sim;
+  $('sim-preview').innerHTML=`<div class="space-y-1 flex-1 min-w-[260px]">
+    <div class="text-xs uppercase font-bold text-indigo-300">Selected · ${esc(cur.title)}</div>
+    <ul class="text-xs text-slate-300 space-y-0.5 list-disc pl-4">${(cur.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  </div>
+  <div class="flex gap-3 text-center text-xs">
+    <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800"><div class="text-slate-500">Rounds</div><div class="font-bold text-sm">${cur.rounds}</div></div>
+    <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800"><div class="text-slate-500">Pod Size</div><div class="font-bold text-sm">${cur.podSize} firms</div></div>
+    <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800"><div class="text-slate-500">Bots</div><div class="font-bold text-sm">Auto-fill</div></div>
+  </div>`;
+}
+
+/* ---------- join / host / route ---------- */
+async function joinGame(){
+  const code=$('j-code').value.trim().toUpperCase(),name=$('j-name').value.trim(),roll=$('j-roll').value.trim();
+  if(code.length<4||!name||!roll)return toast('Enter game code, name and roll number','error');
+  try{const r=(await R('rooms/'+code).once('value')).val();
+    if(!r)throw Error('Game code not found.');
+    const already=(r.players||{})[S.uid];
+    if(!already){if(r.status!=='LOBBY')throw Error('This game has already started — joining is closed.');
+      await R(`rooms/${code}/players/${S.uid}`).set({name,rollNumber:roll,isBot:false,joinedAt:Date.now()})}
+    localStorage.setItem('sim_code',code);enterStudent(code)}catch(e){toast(e.message,'error')}}
+async function enterStudent(code){
+  const p=(await R(`rooms/${code}/players/${S.uid}`).once('value')).val();
+  if(!p){localStorage.removeItem('sim_code');$('j-code').value=code;view('landing');return}
+  S.code=code;S.host=false;SIM_CODE=code;
+  S.simId=(await R(`rooms/${code}/simId`).once('value')).val()||'oligopoly';S.sim=SIMS[S.simId]||SIMS.oligopoly;
+  setURL({sim:S.simId,room:code});view('student');
+  if(p.pod)subscribeChat(p.pod);
+  sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){toast('This game no longer exists','error');leave();return}
+    S.room._code=code;const me=(S.room.players||{})[S.uid];if(me&&me.pod&&S.chatPod!==me.pod)subscribeChat(me.pod);
+    syncRound();renderStudent()})}
+async function createGame(){
+  try{const code=await uniqueCode();SIM_CODE=code;
+    await R('rooms/'+code).set({simId:S.simId,config:S.sim.config,status:'LOBBY',round:0,demandShock:false,chatOpen:false,createdAt:Date.now()});
+    enterHost(code);toast(`Game ${code} created — share the code!`,'success')}catch(e){toast('Could not create game: '+e.message,'error')}}
+async function enterHost(code){
+  if(!(await R('rooms/'+code).once('value')).exists())return toast('Game not found','error');
+  S.code=code;S.host=true;SIM_CODE=code;
+  S.simId=(await R(`rooms/${code}/simId`).once('value')).val()||'oligopoly';S.sim=SIMS[S.simId]||SIMS.oligopoly;
+  setURL({sim:S.simId,room:code,host:1});view('host');
+  sub('room',R('rooms/'+code),'value',s=>{S.room=s.val();if(!S.room){leave();return}S.room._code=code;syncRound();renderHost()})}
+function leave(){unsub();S.code=null;S.room=null;S.subRound=null;S.chatPod=null;S.chat=[];localStorage.removeItem('sim_code');setURL({});view('landing')}
+
+function subscribeChat(pod){
+  if(!pod||S.chatPod===pod)return;S.chatPod=pod;
+  sub('chat',R(`chat/${S.code}/${pod}`).limitToLast(40),'value',s=>{
+    const v=s.val()||{};S.chat=Object.values(v).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    paintChatMessages();
+  });
+}
+
+function syncRound(){
+  const r=S.room;if(!r||!r.round||r.round===S.subRound)return;
+  S.subRound=r.round;S.dec=null;S.decs={};
+  S.local={inputs:schemaDefaults(S.sim.decisionSchema),sent:false};
+  if(S.host){
+    sub('dec',R(`decisions/${S.code}/${r.round}`),'value',s=>{S.decs=s.val()||{};renderHost()});
+  }else{
+    sub('dec',R(`decisions/${S.code}/${r.round}/${S.uid}`),'value',s=>{
+      S.dec=s.val();
+      if(S.dec&&S.dec.inputs){S.local={inputs:JSON.parse(JSON.stringify(S.dec.inputs)),sent:true}}
+      else{S.local.sent=false}
+      if($('lock'))paintCalc();
+    });
+  }
+}
+
+/* ---------- decision renderer ---------- */
+function renderDecisionPanel(){
+  const schema=S.sim.decisionSchema;
+  let html='';
+  if(S.sim.context)html+=S.sim.context(S.room,S.uid);
+  html+=schema.map(f=>{
+    if(f.type==='slider'){const v=S.local.inputs[f.key]??f.default??f.min;
+      return`<div class="flex justify-between mb-2"><label class="text-sm font-semibold text-slate-300">${esc(f.label)}</label><div class="text-2xl font-black gt" id="pd-${f.key}">${f.unit==='₹'?'₹':''}${v}${f.unit&&f.unit!=='₹'?f.unit:''}</div></div>
+        <input id="in-${f.key}" type="range" min="${f.min}" max="${f.max}" step="${f.step||1}" value="${v}">
+        <div class="flex justify-between text-[10px] text-slate-500 mt-1 mb-4"><span>${f.unit==='₹'?'₹':''}${f.min}${f.unit&&f.unit!=='₹'?f.unit:''}</span><span></span><span>${f.unit==='₹'?'₹':''}${f.max}${f.unit&&f.unit!=='₹'?f.unit:''}</span></div>`}
+    if(f.type==='choice'){const cur=S.local.inputs[f.key];
+      const cols=Math.min(f.options.length,5);
+      return`<div class="mb-4"><label class="text-sm font-semibold text-slate-300 block mb-2">${esc(f.label)}</label><div class="grid grid-cols-2 sm:grid-cols-${cols} gap-2">${f.options.map(o=>`<div class="cap rounded-xl border border-slate-700 bg-slate-900/50 p-2 text-center ${String(cur)===String(o.value)?'on':''}" data-key="${f.key}" data-val="${esc(o.value)}" data-num="${typeof o.value==='number'?1:0}"><div class="text-sm font-bold">${esc(o.label)}</div><div class="text-[10px] text-slate-400">${esc(o.sub||'')}</div></div>`).join('')}</div></div>`}
+    if(f.type==='number'){
+      let lbl=f.label,min=f.min??0,max=f.max??1e9,step=f.step||1;
+      if(S.sim.paramMeta){const pm=S.sim.paramMeta[S.local.inputs.contract||'Wholesale']?.[f.key];if(pm){lbl=pm.label;min=pm.min;max=pm.max;step=pm.step}}
+      return`<div class="mb-4"><label id="lbl-${f.key}" class="text-sm font-semibold text-slate-300">${esc(lbl)} ${f.unit?'<span class="text-xs text-slate-500">('+esc(f.unit)+')</span>':''}</label>
+        <input id="in-${f.key}" type="number" class="inp mt-1" min="${min}" max="${max}" step="${step}" value="${S.local.inputs[f.key]??f.default??min}" ${max===0&&min===0?'disabled':''}></div>`}
+    if(f.type==='allocation'){const cur=S.local.inputs[f.key]||{};const used=Object.values(cur).reduce((s,x)=>s+(+x||0),0);
+      return`<div class="mb-4"><div class="flex items-center justify-between mb-2"><label class="text-sm font-semibold text-slate-300">${esc(f.label)}</label><div class="flex items-center gap-2"><span id="alloc-stat-${f.key}" class="text-xs font-semibold ${used===f.total?'text-emerald-300':'text-amber-300'}">${used} / ${f.total}</span><button type="button" data-split="${f.key}" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700">Split even</button></div></div>
+        ${f.buckets.map(b=>`<div class="flex items-center gap-2 mb-2"><div class="w-36 text-xs text-slate-400">${esc(b.label)}</div><input type="number" class="inp !py-1.5" data-alloc="${f.key}" data-bucket="${b.key}" min="0" max="${b.max??f.total}" value="${cur[b.key]??0}"></div>`).join('')}</div>`}
+    return''}).join('');
+  return html;
+}
+
+function bindDecisionInputs(){
+  S.sim.decisionSchema.forEach(f=>{
+    if(f.type==='slider'){const el=$('in-'+f.key);if(el)el.oninput=e=>{S.local.inputs[f.key]=+e.target.value;paintCalc()}}
+    if(f.type==='number'){const el=$('in-'+f.key);if(el)el.oninput=e=>{S.local.inputs[f.key]=e.target.value===''?'':+e.target.value;paintCalc()}}
+    if(f.type==='allocation'){
+      document.querySelectorAll(`[data-alloc="${f.key}"]`).forEach(inp=>{
+        inp.oninput=e=>{S.local.inputs[f.key]=S.local.inputs[f.key]||{};S.local.inputs[f.key][inp.dataset.bucket]=Math.max(0,+e.target.value||0);paintCalc()}
+      });
+      const sp=document.querySelector(`[data-split="${f.key}"]`);
+      if(sp)sp.onclick=()=>{
+        let rem=f.total;const bs=f.buckets;
+        bs.forEach((b,i)=>{const raw=i===bs.length-1?rem:Math.floor(f.total/bs.length);const val=Math.min(raw,b.max??f.total);S.local.inputs[f.key][b.key]=val;rem-=val;const el=document.querySelector(`[data-alloc="${f.key}"][data-bucket="${b.key}"]`);if(el)el.value=val});
+        paintCalc();
+      };
+    }
+  });
+  document.querySelectorAll('.cap[data-key]').forEach(c=>c.onclick=()=>{
+    S.local.inputs[c.dataset.key]=c.dataset.num==='1'?+c.dataset.val:c.dataset.val;
+    document.querySelectorAll(`.cap[data-key="${c.dataset.key}"]`).forEach(x=>x.classList.toggle('on',x===c));
+    if(S.sim.paramMeta&&c.dataset.key==='contract'){
+      const pm=S.sim.paramMeta[S.local.inputs.contract];
+      if(pm){
+        ['p1','p2'].forEach(pk=>{
+          const lbl=$('lbl-'+pk),inp=$('in-'+pk);
+          if(lbl)lbl.textContent=pm[pk].label;
+          if(inp){inp.min=pm[pk].min;inp.max=pm[pk].max;inp.step=pm[pk].step;inp.value=pm[pk].def;inp.disabled=pm[pk].min===0&&pm[pk].max===0;S.local.inputs[pk]=pm[pk].def}
+        });
+      }
+    }
+    paintCalc();
+  });
+}
+
+function paintCalc(){
+  S.sim.decisionSchema.forEach(f=>{
+    if(f.type==='slider'){const el=$('pd-'+f.key);if(el){const v=S.local.inputs[f.key]??f.default??f.min;el.textContent=(f.unit==='₹'?'₹':'')+v+(f.unit&&f.unit!=='₹'?f.unit:'')}}
+    if(f.type==='allocation'){const stat=$('alloc-stat-'+f.key);if(stat){const cur=S.local.inputs[f.key]||{};const used=Object.values(cur).reduce((s,x)=>s+(+x||0),0);stat.textContent=`${used} / ${f.total}`;stat.className='text-xs font-semibold '+(used===f.total?'text-emerald-300':used>f.total?'text-red-300':'text-amber-300')}}
+  });
+  const sumBox=document.querySelector('#s-main .summary-box');
+  if(sumBox&&S.sim.summary){sumBox.innerHTML=S.sim.summary(S.local.inputs,S.room,S.uid).map(x=>`<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3"><div class="text-[10px] uppercase text-slate-500 font-semibold">${esc(x.label)}</div><div class="text-lg font-bold text-${x.color}-300">${esc(x.value)}</div></div>`).join('')}
+  const lock=$('lock');if(!lock)return;
+  lock.textContent=S.local.sent?'✓ Locked in — tap to update':'Lock In Decision';
+  lock.className=(S.local.sent?'bs':'bp')+' w-full py-3.5 rounded-xl font-semibold';
+  $('badge').innerHTML=S.local.sent?'<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">✓ Submitted</span>':'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">⚠ Not submitted</span>';
+}
+
+async function submit(){
+  if(S.room.status!=='ACTIVE')return;
+  // Validate allocations don't exceed total
+  for(const f of S.sim.decisionSchema){
+    if(f.type==='allocation'){
+      const cur=S.local.inputs[f.key]||{};
+      const used=Object.values(cur).reduce((s,x)=>s+(+x||0),0);
+      if(used>f.total)return toast(`Total allocation (${used}) exceeds limit (${f.total})`,'error');
+      if(used<f.total)toast(`Note: allocating ${used} of ${f.total} available units`,'warn');
+    }
+    if(f.type==='number'&&(S.local.inputs[f.key]===''||S.local.inputs[f.key]==null))S.local.inputs[f.key]=f.default??f.min??0;
+  }
+  try{await R(`decisions/${S.code}/${S.room.round}/${S.uid}`).set({inputs:S.local.inputs,submittedAt:Date.now()});toast('Decision locked in','success')}catch(e){toast('Failed: '+e.message,'error')}
+}
+
+function ledger(ph,pod,fin){const rr=rounds();if(!rr.length)return'<div class="text-center text-sm text-slate-500 py-6">No results yet.</div>';
+  const open=ph>=2||fin,list=open?members(pod):[{id:S.uid,...S.room.players[S.uid]}];
+  let h=`<table class="w-full text-xs sm:text-sm"><thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-2 px-2 text-left">Round</th>${open?'<th class="py-2 px-2 text-left">Firm</th>':''}${S.sim.resultColumns.map(c=>`<th class="py-2 px-2 text-right font-semibold">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>`;
+  rr.forEach(r=>list.forEach(m=>{const x=(results()[r]||{})[m.id];if(!x)return;const me=m.id===S.uid;
+    h+=`<tr class="border-b border-slate-800/50 ${me?'bg-indigo-500/10':''}"><td class="px-2 py-1.5 text-slate-400">R${r}</td>${open?`<td class="px-2 py-1.5 ${me?'text-emerald-300':''}">${esc(m.name)}${me?' (you)':''}${m.isBot?' <span class="text-[9px] text-slate-500">BOT</span>':''}</td>`:''}${S.sim.resultColumns.map(c=>{const v=c.fmt?c.fmt(x[c.key]):x[c.key];const cls=c.signed?(x[c.key]>=0?'text-emerald-300':'text-red-300'):'';return`<td class="px-2 text-right ${cls}">${esc(v)}</td>`}).join('')}</tr>`}));
+  return h+'</tbody></table>'+(open?'':'<p class="text-[11px] text-slate-500 mt-2">Rival data is hidden until Phase 2.</p>')}
+
+/* ---------- countdown timer ---------- */
+function startTimerLoop(){
+  if(S.timerIv){clearInterval(S.timerIv);S.timerIv=null}
+  const tick=()=>{
+    const el=$('timer-pill');if(!el||!S.room||!S.room.timerEnd)return;
+    const rem=Math.max(0,Math.ceil((S.room.timerEnd-Date.now())/1000));
+    const m=Math.floor(rem/60),s=String(rem%60).padStart(2,'0');
+    el.textContent=rem>0?`⏱ ${m}:${s}`:'⏱ Time up';
+    el.className='px-3 py-1 rounded-full border text-xs font-mono font-bold '+(rem<=15?'bg-red-500/20 border-red-500/40 text-red-300':'bg-indigo-500/15 border-indigo-500/30 text-indigo-200');
+  };
+  tick();S.timerIv=setInterval(tick,500);
+}
+
+/* ---------- pod chat ---------- */
+function chatEnabled(){
+  const r=S.room;if(!r||r.status!=='ACTIVE')return false;
+  if(r.chatOpen)return true;
+  if(S.sim.config.supportsChatInPhase3&&S.sim.engine.phaseOf(r.round)>=3)return true;
+  return false;
+}
+function paintChatMessages(){
+  const box=$('chat-log');if(!box)return;
+  if(!S.chat.length){box.innerHTML='<div class="text-xs text-slate-500 text-center py-4">No messages yet. Coordinate with your pod!</div>';return}
+  box.innerHTML=S.chat.map(m=>{const me=m.uid===S.uid;
+    return`<div class="text-xs ${me?'text-right':''}"><span class="font-semibold ${me?'text-emerald-300':'text-indigo-300'}">${esc(m.name)}:</span> <span class="text-slate-200">${esc(m.text)}</span></div>`}).join('');
+  box.scrollTop=box.scrollHeight;
+}
+async function sendChat(){
+  const inp=$('chat-in');if(!inp)return;const txt=inp.value.trim();if(!txt)return;
+  const me=(S.room.players||{})[S.uid];if(!me||!me.pod)return;
+  inp.value='';
+  try{await R(`chat/${S.code}/${me.pod}`).push({uid:S.uid,name:me.name,text:txt.slice(0,200),ts:Date.now()})}catch(e){toast(e.message,'error')}
+}
+
+/* ---------- student render ---------- */
+function renderStudent(){
+  const r=S.room,me=(r.players||{})[S.uid]||{},ph=S.sim.engine.phaseOf(r.round),m=phaseMeta(ph),fin=r.status==='FINISHED';
+  const rk=me.pod&&rounds().length?podRank(me.pod,S.uid):null;
+  $('s-head').innerHTML=`<div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30"><div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+    <div><div class="font-semibold text-sm">${esc(me.name)}</div><div class="text-xs text-slate-500">${esc(me.rollNumber)} · ${r.status==='LOBBY'?esc(S.code):'Pod #'+(me.pod||'—')} · ${esc(S.sim.title)}</div></div>
+    <div class="ml-auto flex gap-2 flex-wrap items-center">
+      ${r.timerEnd&&r.status==='ACTIVE'?'<span id="timer-pill" class="px-3 py-1 rounded-full text-xs font-mono font-bold"></span>':''}
+      <span class="pill ${m[1]}">${esc(m[0])}</span>
+      ${r.status==='LOBBY'?'':`<span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold">Round ${r.round} / ${S.sim.rounds}</span><span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-300">${rs(myTotal(S.uid))}${rk?' · #'+rk:''}</span>`}
+      <button id="s-rules-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">Rules</button>
+      <button id="s-lv" class="px-2.5 py-1 rounded-lg bg-red-600/20 border border-red-600/40 text-red-300 text-xs font-semibold">Leave</button>
+    </div></div>
+    ${r.status==='LOBBY'?'':`<div class="max-w-5xl mx-auto px-4 pb-2 text-[11px] text-slate-500">${esc(m[2])} ${r.demandShock?'<span class="ml-2 px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-bold">SHOCK ACTIVE</span>':''}</div>`}</div>`;
+  $('s-lv').onclick=()=>{if(confirm('Leave this session?'))leave()};
+  $('s-rules-btn').onclick=()=>{S.showRules=!S.showRules;renderStudent()};
+  if(r.timerEnd&&r.status==='ACTIVE')startTimerLoop();
+
+  const rulesBox=S.showRules?`<div class="glass p-4 border-indigo-500/40"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-sm text-indigo-300">Rules — ${esc(S.sim.title)}</h3><button id="close-rules" class="text-xs text-slate-400 hover:text-white">✕</button></div><ul class="text-xs text-slate-300 space-y-1 list-disc pl-4">${(S.sim.rules||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+
+  if(r.status==='LOBBY'){
+    $('s-main').innerHTML=`${rulesBox}<div class="glass p-10 text-center"><h2 class="text-xl font-bold mb-2">You're in the lobby</h2><p class="text-sm text-slate-400">Waiting for your instructor to assign pods and start.</p><p class="mt-4 text-xs text-slate-500">${Object.keys(r.players||{}).length} player(s) joined · ${esc(S.sim.title)}</p></div>`;
+    if($('close-rules'))$('close-rules').onclick=()=>{S.showRules=false;renderStudent()};return;
+  }
+
+  const showChat=chatEnabled();
+  $('s-main').innerHTML=`${rulesBox}
+    ${fin?`<div class="glass p-5 border-emerald-500/40"><b class="text-emerald-300">Simulation complete</b> — final profit <b>${rs(myTotal(S.uid))}</b>${rk?` (Rank #${rk} in Pod ${me.pod})`:''}</div>`:''}
+    <div class="glass p-5"><div class="flex items-center mb-4"><h3 class="font-bold">Your Decision — Round ${r.round}</h3><span id="badge" class="ml-auto text-xs font-semibold"></span></div>
+      ${renderDecisionPanel()}
+      <div class="summary-box grid grid-cols-3 gap-2 mb-5 text-center"></div>
+      <button id="lock" class="bp w-full py-3.5 rounded-xl font-semibold" ${fin?'disabled':''}>Lock In</button>
+      <p class="text-[11px] text-slate-500 text-center mt-2">You can update your decision until the instructor resolves the round.</p></div>
+    ${showChat?`<div class="glass p-4"><div class="flex items-center justify-between mb-2"><h3 class="font-semibold text-sm text-emerald-300">Pod #${me.pod} Chat (Cheap Talk)</h3><span class="text-[10px] text-slate-500">Visible only to your pod</span></div><div id="chat-log" class="h-32 overflow-y-auto space-y-1.5 bg-slate-950/50 rounded-xl p-3 mb-2 border border-slate-800"></div><div class="flex gap-2"><input id="chat-in" class="inp !py-2 text-xs" placeholder="Message your pod..." maxlength="200"><button id="chat-send" class="bs px-4 rounded-xl text-xs font-semibold">Send</button></div></div>`:''}
+    <div class="grid md:grid-cols-2 gap-4"><div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Round Profit</h3><div class="h-56"><canvas id="c1"></canvas></div></div>
+      <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Cumulative Profit${ph>=2||fin?' vs Pod Average':''}</h3><div class="h-56"><canvas id="c2"></canvas></div></div></div>
+    ${fin&&S.sim.engine.debrief?S.sim.engine.debrief(r,S.sim.engine.bench?S.sim.engine.bench():{}):''}
+    <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Market Ledger</h3><div class="overflow-x-auto">${ledger(ph,me.pod,fin)}</div></div>`;
+  if($('close-rules'))$('close-rules').onclick=()=>{S.showRules=false;renderStudent()};
+  bindDecisionInputs();$('lock').onclick=submit;paintCalc();studentCharts(ph,me.pod,fin);
+  if(showChat){paintChatMessages();$('chat-send').onclick=sendChat;$('chat-in').onkeydown=e=>{if(e.key==='Enter')sendChat}}
+  icons();
+}
+
+function studentCharts(ph,pod,fin){
+  const rr=rounds(),L=rr.map(r=>'R'+r),mine=rr.map(r=>(results()[r]||{})[S.uid]||{});
+  chart('c1',{type:'bar',data:{labels:L,datasets:[{label:'Profit (₹)',data:mine.map(x=>x.profit??0),backgroundColor:mine.map(x=>(x.profit??0)>=0?'rgba(99,102,241,.75)':'rgba(239,68,68,.75)'),borderRadius:6}]},options:{}});
+  let cum=0;const myCum=mine.map(x=>(cum+=(x.profit??0)));
+  const datasets=[{label:'Your Cumulative',data:myCum,borderColor:'#34d399',borderWidth:3,tension:.3}];
+  if(ph>=2||fin){
+    const podMems=members(pod);let pCum=0;
+    const podAvgCum=rr.map(r=>{const avg=podMems.reduce((s,m)=>s+(((results()[r]||{})[m.id]||{}).profit||0),0)/Math.max(1,podMems.length);return Math.round(pCum+=avg)});
+    datasets.push({label:'Pod Avg Cumulative',data:podAvgCum,borderColor:'#f59e0b',borderDash:[5,5],borderWidth:2,tension:.3});
+  }
+  chart('c2',{type:'line',data:{labels:L,datasets},options:{}});
+}
+
+/* ---------- host ---------- */
+function renderHost(){
+  const r=S.room;if(!r)return;const P=r.players||{},humans=Object.values(P).filter(p=>!p.isBot),ph=S.sim.engine.phaseOf(r.round);
+  const assigned=Object.entries(P).filter(([,p])=>!p.isBot&&p.pod),sent=assigned.filter(([id])=>S.decs[id]).length;
+  const base=location.origin+location.pathname+'?sim='+S.simId+'&room='+S.code;
+  $('h-head').innerHTML=`<div class="border-b border-slate-800 bg-slate-950/70 backdrop-blur sticky top-0 z-30"><div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap"><div><div class="text-xs text-slate-500 uppercase font-semibold">Instructor Console · ${esc(S.sim.title)}</div><div class="font-mono font-black text-lg tracking-widest cursor-pointer hover:text-indigo-300" id="cp-code" title="Click to copy code">${esc(S.code)}</div></div>
+    <div class="ml-auto flex gap-2 items-center flex-wrap">
+      ${r.timerEnd&&r.status==='ACTIVE'?'<span id="timer-pill" class="px-3 py-1 rounded-full text-xs font-mono font-bold"></span>':''}
+      <span class="pill ${ph===1?'ph1':ph===2?'ph2':'ph3'}">${r.status==='LOBBY'?'Lobby':r.status==='FINISHED'?'Finished':'Round '+r.round+' / '+S.sim.rounds}</span>
+      <button id="cp-s" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">Student Link</button>
+      <button id="cp-t" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">Teacher Link</button>
+      <button id="lv" class="px-3 py-1.5 rounded-lg bg-red-600/20 border border-red-600/40 text-red-300 text-xs font-semibold">Leave</button>
+    </div></div></div>`;
+  if(r.timerEnd&&r.status==='ACTIVE')startTimerLoop();
+
+  const act=r.status==='ACTIVE',hasRes=rounds().length>0;
+  const podNums=[...new Set(Object.values(P).map(p=>p.pod).filter(Boolean))].sort((a,b)=>a-b);
+
+  $('h-main').innerHTML=`<div class="glass p-4 flex flex-wrap items-center gap-2.5">
+    <button id="st" class="bp px-4 py-2.5 rounded-lg font-semibold text-sm" ${r.status==='LOBBY'&&humans.length>=1?'':'disabled'}>${humans.length===1?'Start Solo + AI Bots':'Assign Pods &amp; Start'}</button>
+    <button id="rs" class="bs px-4 py-2.5 rounded-lg font-semibold text-sm" ${act?'':'disabled'}>Resolve Round ${r.round||0}${act?` <span class="ml-1 px-2 rounded-full bg-black/20 text-[11px]">${sent}/${assigned.length}</span>`:''}</button>
+    <button id="un" class="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm font-semibold" ${hasRes?'':'disabled'}>Undo last round</button>
+    ${act?`<div class="flex items-center gap-1 bg-slate-900/60 border border-slate-800 rounded-lg px-2 py-1 text-xs"><span class="text-slate-400 mr-1">Timer:</span><button data-tm="60" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">60s</button><button data-tm="120" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700">2m</button><button data-tm="0" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400">Off</button></div>`:''}
+    <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800"><span class="text-xs font-semibold">Pod Chat</span><label class="tg"><input type="checkbox" id="ch-tg" ${r.chatOpen?'checked':''}><span></span></label></div>
+    ${S.sim.config.supportsShock?`<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/60 border border-slate-800"><span class="text-xs font-semibold">Demand Shock</span><label class="tg"><input type="checkbox" id="sk" ${r.demandShock?'checked':''}><span></span></label></div>`:''}
+    <button id="ex" class="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm font-semibold" ${hasRes?'':'disabled'}>Export CSV</button>
+    <span class="ml-auto text-xs text-slate-400"><b class="text-white">${humans.length}</b> joined</span></div>
+    <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">${r.status==='LOBBY'?'Live Lobby Roster':'Pod Assignments & Submissions'}</h3>${roster()}</div>
+    ${hasRes?`<div class="glass p-4"><div class="flex items-center justify-between flex-wrap gap-2 mb-3"><h3 class="font-semibold text-sm">Latest Round Results (Round ${Math.max(...rounds())})</h3>
+      <select id="pod-filter" class="inp !w-auto !py-1 text-xs"><option value="all">All Pods</option>${podNums.map(p=>`<option value="${p}" ${String(S.hostPodFilter)===String(p)?'selected':''}>Pod ${p}</option>`).join('')}</select>
+    </div><div class="overflow-x-auto">${hostResultsTable()}</div></div>`:''}
+    <div class="glass p-4"><h3 class="font-semibold text-sm mb-3">Leaderboard (Top 12)</h3><div class="h-64"><canvas id="h2"></canvas></div></div>
+    ${r.status==='FINISHED'&&S.sim.engine.debrief?S.sim.engine.debrief(r,S.sim.engine.bench?S.sim.engine.bench():{}):''}`;
+
+  $('cp-code').onclick=()=>navigator.clipboard.writeText(S.code).then(()=>toast('Game code copied','success'));
+  $('cp-s').onclick=()=>navigator.clipboard.writeText(base).then(()=>toast('Student link copied','success'));
+  $('cp-t').onclick=()=>navigator.clipboard.writeText(base+'&host=1').then(()=>toast('Teacher link copied','success'));
+  $('lv').onclick=leave;$('st').onclick=startGame;$('rs').onclick=resolveRound;$('un').onclick=undoRound;$('ex').onclick=exportCSV;
+  $('ch-tg').onchange=e=>R(`rooms/${S.code}/chatOpen`).set(e.target.checked).then(()=>toast(e.target.checked?'Pod chat enabled':'Pod chat auto/off','success'));
+  if(S.sim.config.supportsShock)$('sk').onchange=e=>R(`rooms/${S.code}/demandShock`).set(e.target.checked).then(()=>toast(e.target.checked?'Demand shock ON':'OFF','warn')).catch(x=>toast(x.message,'error'));
+  document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const sec=+b.dataset.tm;R(`rooms/${S.code}/timerEnd`).set(sec>0?Date.now()+sec*1000:null)});
+  if($('pod-filter'))$('pod-filter').onchange=e=>{S.hostPodFilter=e.target.value;renderHost()};
+  document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))R(`rooms/${S.code}/players/${b.dataset.kick}`).remove()});
+  hostCharts();icons();
+}
+
+function hostResultsTable(){
+  const last=Math.max(...rounds()),res=(results()[last]||{}),P=S.room.players||{};
+  const entries=Object.entries(res).filter(([,x])=>S.hostPodFilter==='all'||String(x.pod)===String(S.hostPodFilter))
+    .sort((a,b)=>a[1].pod-b[1].pod||b[1].profit-a[1].profit);
+  return`<table class="w-full text-xs"><thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-1.5 px-2 text-left">Pod</th><th class="py-1.5 px-2 text-left">Firm</th>${S.sim.resultColumns.map(c=>`<th class="py-1.5 px-2 text-right">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>
+    ${entries.map(([id,x])=>{const p=P[id]||{};return`<tr class="border-b border-slate-800/50"><td class="px-2 py-1 text-slate-400">P${x.pod}</td><td class="px-2 py-1">${esc(p.name||id)}${p.isBot?' <span class="text-[9px] text-slate-500">BOT</span>':''}</td>${S.sim.resultColumns.map(c=>{const v=c.fmt?c.fmt(x[c.key]):x[c.key];const cls=c.signed?(x[c.key]>=0?'text-emerald-300':'text-red-300'):'';return`<td class="px-2 text-right ${cls}">${esc(v)}</td>`}).join('')}</tr>`}).join('')}
+  </tbody></table>`;
+}
+
+function roster(){const r=S.room,list=Object.entries(r.players||{}).map(([id,p])=>({id,...p}));
+  if(!list.length)return'<div class="text-sm text-slate-500 py-4 text-center">No students yet. Share the Game Code or Student Link.</div>';
+  if(r.status==='LOBBY')return`<div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2">${list.filter(p=>!p.isBot).map(p=>`<div class="rounded-lg bg-slate-900/60 border border-slate-800 px-3 py-2 flex justify-between"><div><div class="font-semibold text-sm">${esc(p.name)}</div><div class="text-[11px] text-slate-500 font-mono">${esc(p.rollNumber)}</div></div><button data-kick="${p.id}" class="text-slate-500 hover:text-red-400 text-xs">✕</button></div>`).join('')}</div>`;
+  const pods={};list.forEach(p=>{if(p.pod)(pods[p.pod]=pods[p.pod]||[]).push(p)});
+  return`<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${Object.keys(pods).sort((a,b)=>a-b).map(k=>`<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3"><div class="text-xs uppercase font-bold text-indigo-300 mb-2">Pod ${k}</div>${pods[k].map(m=>`<div class="text-sm flex justify-between"><span class="truncate ${S.decs[m.id]?'text-emerald-300':''}">${S.decs[m.id]?'✓ ':''}${esc(m.name)}</span><span class="text-[10px] text-slate-500">${m.isBot?'BOT':esc(m.rollNumber)}</span></div>`).join('')}</div>`).join('')}</div>`}
+
+function hostCharts(){const tot=Object.entries(S.room.players||{}).map(([id,p])=>({n:p.name+(p.isBot?' [BOT]':''),v:myTotal(id),b:p.isBot})).sort((a,b)=>b.v-a.v).slice(0,12);
+  chart('h2',{type:'bar',data:{labels:tot.map(t=>t.n.slice(0,16)),datasets:[{label:'Cumulative Profit (₹)',data:tot.map(t=>t.v),backgroundColor:tot.map(t=>t.b?'rgba(100,116,139,.6)':'rgba(52,211,153,.7)'),borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}})}
+
+async function startGame(){const P=S.room.players||{},hs=Object.keys(P).filter(id=>!P[id].isBot);if(hs.length<1)return toast('Need at least 1 human player','error');
+  const sh=[...hs].sort(()=>Math.random()-.5),u={},ap={};let pod=1,bi=0;
+  for(let i=0;i<sh.length;i+=S.sim.podSize){const g=sh.slice(i,i+S.sim.podSize);g.forEach(id=>{u[`players/${id}/pod`]=pod;ap[id]=0});
+    for(let b=g.length;b<S.sim.podSize;b++){const id=`bot_${pod}_${b}`;u[`players/${id}`]={name:'AI_'+(++bi),rollNumber:'—',isBot:true,pod,joinedAt:Date.now()+b};ap[id]=0}pod++}
+  Object.keys(ap).forEach(id=>{let x=0;for(const c of S.code+id)x=(x*31+c.charCodeAt(0))%1000;ap[id]=+(0.85+x/1000*0.3).toFixed(3)});
+  u.status='ACTIVE';u.round=1;u.demandShock=false;u.timerEnd=null;u.appeals=ap;u.state={};
+  try{await R('rooms/'+S.code).update(u);toast(`Game started · ${pod-1} pod(s)`,'success')}catch(e){toast('Failed: '+e.message,'error')}}
+
+async function resolveRound(){if(S.busy||S.room.status!=='ACTIVE')return;const r=S.room,rd=r.round;
+  const decs=(await R(`decisions/${S.code}/${rd}`).once('value')).val()||{};
+  S.busy=true;try{const{results:res,backfill,state}=S.sim.engine.resolve(r,decs),u={};
+    Object.keys(backfill).forEach(id=>u[`decisions/${S.code}/${rd}/${id}`]=backfill[id]);
+    u[`rooms/${S.code}/results/${rd}`]=res;
+    u[`rooms/${S.code}/timerEnd`]=null;
+    if(state)u[`rooms/${S.code}/state/${rd}`]=state;
+    if(rd>=S.sim.rounds)u[`rooms/${S.code}/status`]='FINISHED';else u[`rooms/${S.code}/round`]=rd+1;
+    await db.ref().update(u);toast(rd>=S.sim.rounds?'Final round resolved':`Round ${rd} resolved`,'success')}catch(e){toast('Failed: '+e.message,'error')}S.busy=false}
+
+async function undoRound(){const last=Math.max(...rounds());if(!confirm(`Undo Round ${last}?`))return;
+  const decs=(await R(`decisions/${S.code}/${last}`).once('value')).val()||{},u={};
+  Object.keys(decs).forEach(id=>{if(decs[id].auto)u[`decisions/${S.code}/${last}/${id}`]=null});
+  u[`rooms/${S.code}/results/${last}`]=null;
+  u[`rooms/${S.code}/state/${last}`]=null;
+  u[`rooms/${S.code}/round`]=last;u[`rooms/${S.code}/status`]='ACTIVE';
+  try{await db.ref().update(u);toast(`Round ${last} reopened`,'success')}catch(e){toast(e.message,'error')}}
+
+function exportCSV(){const P=S.room.players||{},q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=[['Round','Pod','Type','Name','Roll',...S.sim.resultColumns.map(c=>c.label)]];
+  rounds().forEach(r=>Object.entries(results()[r]).sort((a,b)=>a[1].pod-b[1].pod||a[0].localeCompare(b[0])).forEach(([id,x])=>{const p=P[id]||{};rows.push([r,x.pod,p.isBot?'BOT':'HUMAN',p.name,p.rollNumber,...S.sim.resultColumns.map(c=>x[c.key])])}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=`${S.simId}_${S.code}.csv`;a.click()}
+
+/* ---------- boot ---------- */
+async function boot(){
+  ['j-code','r-code'].forEach(id=>$(id).oninput=e=>e.target.value=e.target.value.toUpperCase());
+  $('j-btn').onclick=joinGame;$('c-btn').onclick=createGame;$('r-btn').onclick=()=>{const c=$('r-code').value.trim().toUpperCase();c?enterHost(c):toast('Enter a game code','error')};
+  const q=new URLSearchParams(location.search),room=(q.get('room')||'').toUpperCase(),sim=q.get('sim');
+  selectSim(sim&&SIMS[sim]?sim:'oligopoly',false);
+  if(room&&q.get('host')==='1')return enterHost(room);
+  const code=room||localStorage.getItem('sim_code');
+  if(code&&db){$('j-code').value=code;$('r-code').value=code;if(await R(`rooms/${code}/players/${S.uid}`).once('value').then(s=>s.exists()).catch(()=>false))return enterStudent(code)}
+  view('landing');icons()}
+boot();
+</script>
+</body>
+</html>
